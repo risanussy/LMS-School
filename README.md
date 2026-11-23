@@ -1,32 +1,61 @@
 # Aksara — LMS Sekolah
 
-Frontend Learning Management System untuk sekolah, dibangun dengan **Next.js**, **Tailwind CSS**, dan **Iconify**.
+Frontend **Next.js** + Backend **Golang (ION boilerplate)** + **PostgreSQL**.
 
-Backend **Golang + Gin** akan dihubungkan pada tahap berikutnya. Saat ini seluruh data memakai mock di `src/lib/mock-data.ts`.
+## Struktur
 
-## Peran
+```
+.
+├── src/          # Frontend Next.js
+├── public/
+└── api/          # Backend Gin + sqlx + Docker
+```
 
-| Peran | Route | Fokus |
-| --- | --- | --- |
-| Admin Sekolah | `/admin` | Siswa, guru, kelas, absensi, ujian, keuangan, cuti, pengumuman |
-| Guru | `/guru` | Materi, tugas, ujian, siswa, absensi, nilai |
-| Siswa | `/siswa` | Jadwal, materi, tugas, ujian, nilai, absensi |
-| Orang Tua | `/orang-tua` | Akademik anak, absensi, tugas, ujian, keuangan, pesan |
-
-## Menjalankan
+## Frontend
 
 ```bash
 npm install
 npm run dev
 ```
 
-Buka [http://localhost:3000](http://localhost:3000), lalu masuk lewat landing page atau `/login`.
+## Backend (Golang + Postgres + Docker)
 
-## Struktur
+Ikuti aturan ION API Boilerplate (Clean Architecture).
 
+```bash
+cd api
+cp .env.example .env
+docker compose up -d --build
 ```
-src/
-  app/           # Landing, login, dashboard per peran
-  components/    # UI & layout bersama
-  lib/           # Tipe, navigasi, mock data
+
+- Health: http://localhost:8080/health
+- Swagger: http://localhost:8080/swagger/index.html
+- Panduan lengkap: [api/README.md](api/README.md)
+
+Tanpa Docker Desktop (API lokal + Postgres container saja):
+
+```bash
+cd api
+docker compose up -d postgres
+go mod download
+go run cmd/api/main.go migrate
+go run cmd/api/main.go
 ```
+
+## Demo login API
+
+```bash
+curl -X POST http://localhost:8080/api/v1/auth/register-demo
+curl -X POST http://localhost:8080/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@aksara.sch.id","password":"password123"}'
+```
+
+## Peran UI
+
+| Peran | Route |
+| --- | --- |
+| Admin | `/admin` |
+| Guru | `/guru` |
+| Siswa | `/siswa` |
+| Orang Tua | `/orang-tua` |
