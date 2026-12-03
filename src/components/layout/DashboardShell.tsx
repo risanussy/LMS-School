@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { NavItem, Role } from "@/lib/types";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
@@ -14,6 +14,13 @@ type Props = {
 
 export function DashboardShell({ role, items, title, children }: Props) {
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+ const token = localStorage.getItem("aksara_token");
+ const activeRole = localStorage.getItem("aksara_role");
+ if (!token) window.location.replace("/login");
+ else if (activeRole !== role) window.location.replace("/" + activeRole);
+ }, [role]);
 
   return (
     <div className="flex min-h-screen bg-mist">

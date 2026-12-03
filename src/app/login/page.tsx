@@ -21,10 +21,10 @@ export default function LoginPage() {
                 Masuk sesuai peran Anda
               </h1>
               <p className="mt-4 max-w-sm text-white/70">
-                Demo frontend tanpa autentikasi nyata. Pilih peran untuk membuka dashboard terkait.
+                Gunakan akun sekolah Anda untuk mengakses pembelajaran.
               </p>
             </div>
-            <p className="text-sm text-white/50">Backend Gin akan menangani auth di tahap berikutnya.</p>
+            <p className="text-sm text-white/50">Aksara — ruang belajar bersama.</p>
           </div>
         </section>
 
@@ -34,8 +34,8 @@ export default function LoginPage() {
               <Icon icon="solar:arrow-left-linear" width={16} height={16} />
               Kembali ke beranda
             </Link>
-            <h2 className="font-display text-3xl font-semibold tracking-tight text-ink">Pilih peran demo</h2>
-            <p className="mt-2 text-sm text-muted">Langsung masuk ke dashboard dengan data contoh.</p>
+            <h2 className="font-display text-3xl font-semibold tracking-tight text-ink">Masuk ke Aksara</h2>
+            <p className="mt-2 text-sm text-muted">Masukkan email dan kata sandi akun Anda.</p>
 
             <Suspense fallback={<div className="mt-8 h-80 animate-pulse rounded-2xl bg-foam" />}>
               <RolePicker />

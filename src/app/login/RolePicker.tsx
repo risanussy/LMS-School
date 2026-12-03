@@ -1,61 +1,25 @@
 "use client";
-
-import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { Icon } from "@/components/ui/Icon";
-import { roleHomes, roleLabels } from "@/lib/navigation";
-import type { Role } from "@/lib/types";
-
-const roles: { role: Role; icon: string; desc: string }[] = [
-  {
-    role: "admin",
-    icon: "solar:shield-user-bold-duotone",
-    desc: "Kelola data sekolah, ujian, keuangan, dan pengumuman.",
-  },
-  {
-    role: "guru",
-    icon: "solar:user-speak-bold-duotone",
-    desc: "Materi, tugas, nilai, absensi, dan kelas diampu.",
-  },
-  {
-    role: "siswa",
-    icon: "solar:notebook-bookmark-bold-duotone",
-    desc: "Jadwal, materi, tugas, ujian, dan progres belajar.",
-  },
-  {
-    role: "orang-tua",
-    icon: "solar:heart-bold-duotone",
-    desc: "Pantau anak, tagihan, pengumuman, dan pesan guru.",
-  },
-];
-
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { api } from "@/lib/api";
 export function RolePicker() {
-  const searchParams = useSearchParams();
-  const highlighted = searchParams.get("role") as Role | null;
-
-  return (
-    <div className="mt-8 grid gap-3">
-      {roles.map((item) => {
-        const active = highlighted === item.role;
-        return (
-          <Link
-            key={item.role}
-            href={roleHomes[item.role]}
-            className={`soft-panel flex items-start gap-4 rounded-2xl p-4 transition hover:-translate-y-0.5 ${
-              active ? "ring-2 ring-sea" : ""
-            }`}
-          >
-            <span className="rounded-2xl bg-foam p-3 text-sea">
-              <Icon icon={item.icon} width={24} height={24} />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block font-semibold text-ink">{roleLabels[item.role]}</span>
-              <span className="mt-1 block text-sm text-muted">{item.desc}</span>
-            </span>
-            <Icon icon="solar:arrow-right-linear" className="mt-1 text-muted" width={18} height={18} />
-          </Link>
-        );
-      })}
-    </div>
-  );
+ const router = useRouter();
+ const [error, setError] = useState("");
+ const [busy, setBusy] = useState(false);
+ return <form className="mt-8 grid gap-4" onSubmit={async e => {
+ e.preventDefault(); setBusy(true); setError("");
+ const form = new FormData(e.currentTarget);
+ try {
+ const result = await api<{token:string;user:{role:string}}>("/auth/login", {method:"POST",body:JSON.stringify({email:form.get("email"),password:form.get("password")})});
+ const role = result.user.role.replace("_", "-");
+ if (!["admin","guru","siswa","orang-tua"].includes(role)) throw new Error("Peran akun belum didukung");
+ localStorage.setItem("aksara_token",result.token); localStorage.setItem("aksara_role",role);
+ router.replace("/"+role);
+ } catch(err) {setError(err instanceof Error ? err.message : "Gagal masuk");} finally {setBusy(false);}
+ }}>
+ <label>Email<input required name="email" type="email" autoComplete="username" className="mt-1 w-full rounded-xl border p-3" /></label>
+ <label>Kata sandi<input required name="password" type="password" autoComplete="current-password" className="mt-1 w-full rounded-xl border p-3" /></label>
+ {error && <p role="alert" className="text-red-700">{error}</p>}
+ <button disabled={busy} className="rounded-xl bg-ink p-3 text-white">{busy ? "Memproses…" : "Masuk"}</button>
+ </form>;
 }
