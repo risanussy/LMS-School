@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import {api} from "@/lib/api";
+import { usePathname, useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/Icon";
 import type { NavItem, Role } from "@/lib/types";
 import { roleLabels } from "@/lib/navigation";
@@ -15,6 +16,7 @@ type Props = {
 
 export function Sidebar({ role, items, open, onClose }: Props) {
   const pathname = usePathname();
+  const router = useRouter();
 
   return (
     <>
@@ -59,6 +61,7 @@ export function Sidebar({ role, items, open, onClose }: Props) {
         <div className="border-t border-white/10 p-4">
           <Link
             href="/login"
+            onClick={async (event) => {event.preventDefault(); try {await api("/auth/logout", {method:"POST"});} catch { /* Local sign-out remains available when the API is offline. */ } finally {localStorage.removeItem("aksara_token");localStorage.removeItem("aksara_role");router.replace("/login");}}}
             className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/70 transition hover:bg-white/8 hover:text-white"
           >
             <Icon icon="solar:logout-2-bold-duotone" width={20} height={20} />
