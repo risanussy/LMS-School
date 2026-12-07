@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"github.com/risanussy/lms-school/api/internal/domain"
+	"github.com/risanussy/lms-school/api/internal/middleware"
 	"github.com/risanussy/lms-school/api/internal/service"
 
 	"github.com/gin-gonic/gin"
@@ -11,13 +12,14 @@ import (
 
 // AuthHandler handles authentication-related HTTP requests
 type AuthHandler struct {
-	users   service.UserService
-	schools service.SchoolService
+	users     service.UserService
+	schools   service.SchoolService
+	jwtSecret string
 }
 
 // NewAuthHandler creates a new auth handler
-func NewAuthHandler(users service.UserService, schools service.SchoolService) *AuthHandler {
-	return &AuthHandler{users: users, schools: schools}
+func NewAuthHandler(users service.UserService, schools service.SchoolService, jwtSecret string) *AuthHandler {
+	return &AuthHandler{users: users, schools: schools, jwtSecret: jwtSecret}
 }
 
 // RegisterRoutes registers auth routes
@@ -25,6 +27,7 @@ func (h *AuthHandler) RegisterRoutes(router *gin.RouterGroup) {
 	router.POST("/auth/login", h.Login)
 	router.POST("/auth/register", h.Register)
 	router.POST("/auth/register-demo", h.RegisterDemo)
+	router.GET("/auth/me", middleware.AuthRequired(h.jwtSecret), h.Me)
 }
 
 // DemoSeedResponse is returned after seeding demo users
@@ -115,4 +118,15 @@ func (h *AuthHandler) RegisterDemo(c *gin.Context) {
 		Users:    users,
 		Password: "password123",
 	})
+}
+
+// Me returns the currently authenticated user
+func (h *AuthHandler) Me(c *gin.Context) {
+	userID := c.GetString(middleware.ContextUserID)
+	user, err := h.users.GetByID(c.Request.Context(), userID)
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, user)
 }

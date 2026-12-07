@@ -76,13 +76,14 @@ func runServer() {
 
 	// Initialize handlers
 	todoHandler := handler.NewTodoHandler(services.Todo)
-	authHandler := handler.NewAuthHandler(services.User, services.School)
+	authHandler := handler.NewAuthHandler(services.User, services.School, cfg.JWT.Secret)
 	schoolHandler := handler.NewSchoolHandler(services.School)
 	classHandler := handler.NewClassHandler(services.Class)
 	studentHandler := handler.NewStudentHandler(services.Student)
 	announcementHandler := handler.NewAnnouncementHandler(services.Announcement)
 	invoiceHandler := handler.NewInvoiceHandler(services.Invoice)
 	attendanceHandler := handler.NewAttendanceHandler(services.Attendance)
+	adminHandler := handler.NewAdminHandler(db, services)
 
 	// Setup router
 	router := gin.Default()
@@ -106,6 +107,7 @@ func runServer() {
 	announcementHandler.RegisterRoutes(api)
 	invoiceHandler.RegisterRoutes(api)
 	attendanceHandler.RegisterRoutes(api)
+	adminHandler.RegisterRoutes(api)
 
 	// Create server
 	srv := &http.Server{
