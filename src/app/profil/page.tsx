@@ -4,6 +4,27 @@ import { SiteHeader } from "@/components/landing/SiteHeader";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
+import { API_URL } from "@/lib/api";
+
+type SchoolProfile = {
+  name?: string;
+  address?: string;
+  city?: string;
+  level?: string;
+};
+
+async function getSchoolProfile(): Promise<SchoolProfile | null> {
+  "use cache";
+  try {
+    const res = await fetch(`${API_URL}/public/school-profile`, {
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as SchoolProfile;
+  } catch {
+    return null;
+  }
+}
 
 export const metadata: Metadata = {
   title: "Profil Sekolah — Aksara",
@@ -39,7 +60,8 @@ const galeri = [
   { src: "/images/kegiatan-budaya.jpg", alt: "Pentas budaya siswa" },
 ];
 
-export default function ProfilPage() {
+export default async function ProfilPage() {
+  const profile = await getSchoolProfile();
   return (
     <div className="bg-mist text-ink">
       <SiteHeader />
@@ -51,9 +73,13 @@ export default function ProfilPage() {
             Belajar dengan aksara, tumbuh dengan karakter
           </h1>
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted md:text-base">
-            Aksara adalah sekolah yang memadukan pembelajaran hangat di kelas dengan sistem digital yang rapi, sehingga
+            {profile?.name ? `${profile.name}${profile.city ? ` (${profile.city})` : ""} ` : "Aksara "}
+            adalah sekolah yang memadukan pembelajaran hangat di kelas dengan sistem digital yang rapi, sehingga
             siswa, guru, dan orang tua bergerak bersama.
           </p>
+          {profile?.address ? (
+            <p className="mt-2 text-xs text-muted">{profile.address}</p>
+          ) : null}
         </div>
         <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] shadow-[var(--shadow)]">
           <Image

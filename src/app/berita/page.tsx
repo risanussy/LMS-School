@@ -3,6 +3,7 @@ import Image from "next/image";
 import { SiteHeader } from "@/components/landing/SiteHeader";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { Icon } from "@/components/ui/Icon";
+import { API_URL } from "@/lib/api";
 
 export const metadata: Metadata = {
   title: "Berita — Aksara",
@@ -48,8 +49,32 @@ const articles = [
   },
 ];
 
-export default function BeritaPage() {
-  const [featured, ...rest] = articles;
+async function getPublicNews() {
+  "use cache";
+  try {
+    const res = await fetch(`${API_URL}/public/news`, {
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    const list = Array.isArray(json.news) ? json.news : Array.isArray(json.data) ? json.data : [];
+    if (list.length === 0) return null;
+    return list.map((item: { title?: string; content?: string; summary?: string; category?: string; created_at?: string; image_url?: string }, idx: number) => ({
+      src: item.image_url || articles[idx % articles.length].src,
+      category: item.category || "Berita",
+      date: item.created_at ? String(item.created_at).slice(0, 10) : "Terbaru",
+      title: item.title || "Berita Sekolah",
+      excerpt: item.summary || item.content || "",
+    }));
+  } catch {
+    return null;
+  }
+}
+
+export default async function BeritaPage() {
+  const liveArticles = await getPublicNews();
+  const list = liveArticles ?? articles;
+  const [featured, ...rest] = list;
 
   return (
     <div className="bg-mist text-ink">
@@ -89,7 +114,7 @@ export default function BeritaPage() {
         </article>
 
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {rest.map((a) => (
+          {rest.map((a: (typeof articles)[number]) => (
             <article
               key={a.title}
               className="group overflow-hidden rounded-3xl border border-line bg-surface transition hover:-translate-y-1 hover:shadow-[var(--shadow)]"

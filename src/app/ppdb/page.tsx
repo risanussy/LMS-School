@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/landing/SiteHeader";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
+import { api } from "@/lib/api";
 
 const gelombang = [
   { name: "Gelombang 1", period: "1 Des 2026 – 31 Jan 2027", note: "Potongan biaya pendaftaran 50%", status: "Dibuka" },
@@ -18,6 +19,8 @@ const jenjang = ["SD", "SMP", "SMA"];
 export default function PpdbPage() {
   const [form, setForm] = useState({ nama: "", asal: "", jenjang: "SMP", kontak: "" });
   const [toast, setToast] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     if (!toast) return;
@@ -29,10 +32,29 @@ export default function PpdbPage() {
     setForm((f) => ({ ...f, [key]: value }));
   }
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setToast(true);
-    setForm({ nama: "", asal: "", jenjang: "SMP", kontak: "" });
+    setSubmitting(true);
+    setError("");
+    const isEmail = form.kontak.includes("@");
+    try {
+      await api("/public/ppdb/applications", {
+        method: "POST",
+        body: JSON.stringify({
+          student_name: form.nama.trim(),
+          previous_school: form.asal.trim(),
+          phone: isEmail ? "" : form.kontak.trim(),
+          email: isEmail ? form.kontak.trim() : "",
+          notes: `Jenjang tujuan: ${form.jenjang}`,
+        }),
+      });
+      setToast(true);
+      setForm({ nama: "", asal: "", jenjang: "SMP", kontak: "" });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal mengirim pendaftaran");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   const inputClass =
@@ -104,11 +126,11 @@ export default function PpdbPage() {
               />
             </label>
           </div>
-          <Button type="submit" variant="primary" className="mt-7 w-full px-5 py-3">
-            Kirim pendaftaran
+          <Button type="submit" variant="primary" className="mt-7 w-full px-5 py-3" disabled={submitting}>
+            {submitting ? "Mengirim..." : "Kirim pendaftaran"}
             <Icon icon="solar:arrow-right-linear" width={18} height={18} />
           </Button>
-          <p className="mt-3 text-xs text-muted">Data bersifat contoh (mock) dan belum dikirim ke server.</p>
+          {error ? <p className="mt-3 text-xs text-danger">{error}</p> : null}
         </form>
 
         <div className="rounded-[2rem] bg-ink p-7 text-white">

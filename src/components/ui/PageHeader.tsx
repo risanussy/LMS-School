@@ -6,6 +6,8 @@ type Action = {
   href?: string;
   icon?: string;
   variant?: "primary" | "secondary" | "accent";
+  onClick?: () => void;
+  disabled?: boolean;
 };
 
 type Props = {
@@ -24,7 +26,13 @@ export function PageHeader({ title, description, actions = [] }: Props) {
       {actions.length > 0 ? (
         <div className="flex flex-wrap gap-2">
           {actions.map((action) => (
-            <Button key={action.label} href={action.href} variant={action.variant ?? "primary"}>
+            <Button
+              key={action.label}
+              href={action.href}
+              variant={action.variant ?? "primary"}
+              onClick={action.onClick}
+              disabled={action.disabled}
+            >
               {action.icon ? <Icon icon={action.icon} width={18} height={18} /> : null}
               {action.label}
             </Button>

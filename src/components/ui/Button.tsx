@@ -9,6 +9,7 @@ type Props = {
   variant?: Variant;
   className?: string;
   onClick?: () => void;
+  disabled?: boolean;
 };
 
 const variants: Record<Variant, string> = {
@@ -26,8 +27,9 @@ export function Button({
   variant = "primary",
   className = "",
   onClick,
+  disabled = false,
 }: Props) {
-  const classes = `inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${variants[variant]} ${className}`;
+  const classes = `inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${variants[variant]} ${className}`;
 
   if (href) {
     return (
@@ -38,7 +40,7 @@ export function Button({
   }
 
   return (
-    <button type={type} onClick={onClick} className={classes}>
+    <button type={type} onClick={onClick} disabled={disabled} className={classes}>
       {children}
     </button>
   );

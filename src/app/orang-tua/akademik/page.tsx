@@ -1,11 +1,30 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { DataTable } from "@/components/ui/DataTable";
+import { EmptyHint } from "@/components/ui/EmptyHint";
 import { Icon } from "@/components/ui/Icon";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatCard } from "@/components/ui/StatCard";
-import { grades, parentStats } from "@/lib/mock-data";
+import { api, fetchChoices } from "@/lib/api";
 
-type GradeRow = (typeof grades)[number];
+type GradeRow = {
+  id?: string;
+  subject_name?: string;
+  subject?: string;
+  final_score?: number;
+  score?: number;
+  grade?: string;
+};
+
+type ParentDashboard = {
+  stats?: {
+    rata_rata_nilai?: number;
+    rata_rata_kehadiran?: number;
+  };
+  children?: { full_name?: string; class_name?: string }[];
+};
 
 function scoreTone(score: number) {
   if (score >= 90) return "success" as const;
@@ -14,34 +33,108 @@ function scoreTone(score: number) {
   return "danger" as const;
 }
 
+function letterGrade(score: number) {
+  if (score >= 90) return "A";
+  if (score >= 80) return "B";
+  if (score >= 70) return "C";
+  if (score >= 60) return "D";
+  return "E";
+}
+
 export default function ParentAcademicPage() {
-  const rank = parentStats.find((s) => s.label === "Peringkat");
-  const average = parentStats.find((s) => s.label === "Rata-rata Nilai");
-  const best = grades.reduce((a, b) => (b.score > a.score ? b : a), grades[0]);
+  const [grades, setGrades] = useState<GradeRow[]>([]);
+  const [dash, setDash] = useState<ParentDashboard>({});
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      setLoading(true);
+      setError("");
+      try {
+        const [gradeList, dashRes] = await Promise.all([
+          fetchChoices<GradeRow>("/grades").catch(() => []),
+          api<ParentDashboard>("/dashboard/orang-tua").catch(() => ({})),
+        ]);
+        if (!active) return;
+        setGrades(gradeList);
+        setDash(dashRes);
+      } catch (err) {
+        if (!active) return;
+        setError(err instanceof Error ? err.message : "Gagal memuat informasi akademik");
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    load();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const child = dash.children?.[0];
+  const normalized = grades.map((g, i) => {
+    const score = Number(g.final_score ?? g.score ?? 0);
+    return {
+      key: g.id || `${g.subject_name || g.subject || "mapel"}-${i}`,
+      subject: g.subject_name || g.subject || `Mata Pelajaran ${i + 1}`,
+      score,
+      grade: g.grade || letterGrade(score),
+    };
+  });
+
+  const best = normalized.length > 0
+    ? normalized.reduce((a, b) => (b.score > a.score ? b : a), normalized[0])
+    : null;
+  const avgVal = dash.stats?.rata_rata_nilai ?? (
+    normalized.length > 0
+      ? Math.round((normalized.reduce((s, r) => s + r.score, 0) / normalized.length) * 10) / 10
+      : 0
+  );
 
   return (
     <div>
       <PageHeader
         title="Informasi Akademik"
-        description="Nilai dan peringkat Alya Putri (XI IPA 1) pada semester genap 2025/2026."
-        actions={[
-          { label: "Unduh Rapor", icon: "solar:download-minimalistic-bold-duotone", variant: "accent" },
-        ]}
+        description={
+          child?.full_name
+            ? `Nilai dan perkembangan akademik ${child.full_name}${child.class_name ? ` (${child.class_name})` : ""}.`
+            : "Nilai dan perkembangan akademik anak pada semester berjalan."
+        }
       />
 
+      {error ? (
+        <div className="soft-panel mb-4 rounded-2xl border border-danger/30 bg-danger/5 p-4 text-sm text-danger">
+          {error}
+        </div>
+      ) : null}
+
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {rank ? <StatCard {...rank} hint="Dari seluruh siswa kelas" /> : null}
-        {average ? <StatCard {...average} /> : null}
+        <StatCard
+          label="Kehadiran"
+          value={`${dash.stats?.rata_rata_kehadiran ?? 0}%`}
+          hint="Rata-rata semester"
+          icon="solar:checklist-minimalistic-bold-duotone"
+          tone="sea"
+        />
+        <StatCard
+          label="Rata-rata Nilai"
+          value={String(avgVal)}
+          hint="Semua mata pelajaran"
+          icon="solar:chart-bold-duotone"
+          tone="accent"
+        />
         <StatCard
           label="Nilai Tertinggi"
-          value={String(best.score)}
-          hint={best.subject}
+          value={best ? String(best.score) : "-"}
+          hint={best ? best.subject : "Belum ada nilai"}
           icon="solar:medal-ribbons-star-bold-duotone"
           tone="success"
         />
         <StatCard
           label="Mata Pelajaran"
-          value={String(grades.length)}
+          value={String(normalized.length)}
           hint="Semester berjalan"
           icon="solar:notebook-bookmark-bold-duotone"
           tone="ink"
@@ -50,37 +143,36 @@ export default function ParentAcademicPage() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <DataTable<GradeRow>
-            rowKey={(row) => row.subject}
-            columns={[
-              {
-                key: "subject",
-                header: "Mata Pelajaran",
-                render: (row) => <span className="font-medium">{row.subject}</span>,
-              },
-              {
-                key: "score",
-                header: "Nilai",
-                render: (row) => (
-                  <div className="flex min-w-40 items-center gap-3">
-                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-sand">
-                      <div
-                        className="h-full rounded-full bg-sea"
-                        style={{ width: `${row.score}%` }}
-                      />
+          {loading ? (
+            <div className="soft-panel rounded-2xl p-6 text-sm text-muted">Memuat nilai akademik...</div>
+          ) : normalized.length === 0 ? (
+            <EmptyHint title="Belum ada nilai" description="Nilai mata pelajaran akan tampil setelah diinput oleh guru." />
+          ) : (
+            <DataTable
+              rowKey={(row) => row.key}
+              columns={[
+                { key: "subject", header: "Mata Pelajaran", render: (row) => <span className="font-medium">{row.subject}</span> },
+                {
+                  key: "score",
+                  header: "Nilai",
+                  render: (row) => (
+                    <div className="flex min-w-40 items-center gap-3">
+                      <div className="h-2 flex-1 overflow-hidden rounded-full bg-sand">
+                        <div className="h-full rounded-full bg-sea" style={{ width: `${row.score}%` }} />
+                      </div>
+                      <span className="w-8 text-right font-semibold">{row.score}</span>
                     </div>
-                    <span className="w-8 text-right font-semibold">{row.score}</span>
-                  </div>
-                ),
-              },
-              {
-                key: "grade",
-                header: "Predikat",
-                render: (row) => <Badge tone={scoreTone(row.score)}>{row.grade}</Badge>,
-              },
-            ]}
-            rows={grades}
-          />
+                  ),
+                },
+                {
+                  key: "grade",
+                  header: "Predikat",
+                  render: (row) => <Badge tone={scoreTone(row.score)}>{row.grade}</Badge>,
+                },
+              ]}
+              rows={normalized}
+            />
+          )}
         </div>
 
         <section className="soft-panel rounded-2xl p-6">
@@ -89,21 +181,15 @@ export default function ParentAcademicPage() {
               <Icon icon="solar:cup-star-bold-duotone" width={24} height={24} />
             </div>
             <div>
-              <p className="text-sm text-muted">Peringkat kelas</p>
-              <p className="font-display text-2xl font-semibold text-ink">{rank?.value ?? "-"}</p>
+              <p className="text-sm text-muted">Rata-rata nilai</p>
+              <p className="font-display text-2xl font-semibold text-ink">{avgVal}</p>
             </div>
           </div>
           <p className="mt-4 text-sm leading-relaxed text-muted">
-            Alya berada di jajaran 4 besar kelas XI IPA 1. Nilai terbaik pada{" "}
-            <span className="font-semibold text-ink">{best.subject}</span>. Pertahankan konsistensi
-            belajar, terutama pada mata pelajaran Fisika.
+            {best
+              ? `Nilai terbaik saat ini pada mata pelajaran ${best.subject} (${best.score}).`
+              : "Ringkasan akademik akan diperbarui otomatis seiring nilai masuk."}
           </p>
-          <div className="mt-4 rounded-xl bg-foam/70 p-4 text-sm">
-            <p className="font-semibold text-ink">Catatan wali kelas</p>
-            <p className="mt-1 text-muted">
-              Aktif berdiskusi di kelas dan rutin mengumpulkan tugas tepat waktu.
-            </p>
-          </div>
         </section>
       </div>
     </div>

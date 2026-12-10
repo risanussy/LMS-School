@@ -1,30 +1,28 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
 import { DataTable } from "@/components/ui/DataTable";
+import { EmptyHint } from "@/components/ui/EmptyHint";
 import { Icon } from "@/components/ui/Icon";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatCard } from "@/components/ui/StatCard";
+import { api, fetchChoices } from "@/lib/api";
 
-type Row = {
-  id: string;
-  student: string;
-  className: string;
-  exam: string;
-  correct: number;
-  total: number;
-  score: number;
-  status: "Dinilai Otomatis" | "Perlu Review Esai";
-  submitted: string;
+type ExamItem = { id: string; title: string };
+type ResultRow = {
+  id?: string;
+  attempt_id?: string;
+  student_id?: string;
+  student_name?: string;
+  class_name?: string;
+  exam_title?: string;
+  correct_count?: number;
+  total_questions?: number;
+  score?: number;
+  status?: string;
+  submitted_at?: string;
 };
-
-const rows: Row[] = [
-  { id: "1", student: "Alya Putri", className: "XI IPA 1", exam: "UTS Matematika", correct: 36, total: 40, score: 90, status: "Dinilai Otomatis", submitted: "09:42" },
-  { id: "2", student: "Rafi Pratama", className: "XI IPA 1", exam: "UTS Matematika", correct: 33, total: 40, score: 82, status: "Dinilai Otomatis", submitted: "09:48" },
-  { id: "3", student: "Salsa Nuraini", className: "XI IPA 1", exam: "UTS Matematika", correct: 38, total: 40, score: 95, status: "Dinilai Otomatis", submitted: "09:51" },
-  { id: "4", student: "Bagas Prakoso", className: "XI IPA 1", exam: "UTS Matematika", correct: 27, total: 40, score: 68, status: "Dinilai Otomatis", submitted: "09:55" },
-  { id: "5", student: "Nadia Rahma", className: "XI IPA 1", exam: "UTS Matematika", correct: 35, total: 40, score: 88, status: "Perlu Review Esai", submitted: "09:58" },
-  { id: "6", student: "Dimas Arya", className: "XI IPA 1", exam: "UTS Matematika", correct: 30, total: 40, score: 75, status: "Dinilai Otomatis", submitted: "10:01" },
-];
 
 function scoreTone(score: number) {
   if (score >= 85) return "text-success";
@@ -33,80 +31,183 @@ function scoreTone(score: number) {
 }
 
 export default function GuruAutoGradePage() {
-  const auto = rows.filter((r) => r.status === "Dinilai Otomatis").length;
-  const avg = Math.round(rows.reduce((s, r) => s + r.score, 0) / rows.length);
+  const [exams, setExams] = useState<ExamItem[]>([]);
+  const [examId, setExamId] = useState("");
+  const [rows, setRows] = useState<ResultRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [grading, setGrading] = useState(false);
+  const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    async function loadExams() {
+      setLoading(true);
+      try {
+        const list = await fetchChoices<ExamItem>("/exams");
+        if (!active) return;
+        setExams(list);
+        if (list.length > 0) setExamId(list[0].id);
+      } catch (err) {
+        if (!active) return;
+        setFeedback({ type: "err", text: err instanceof Error ? err.message : "Gagal memuat daftar ujian" });
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    loadExams();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function loadResults(targetId: string) {
+    if (!targetId) return;
+    setLoading(true);
+    setFeedback(null);
+    try {
+      const list = await fetchChoices<ResultRow>(`/exams/${targetId}/results`);
+      setRows(list);
+    } catch (err) {
+      setRows([]);
+      setFeedback({ type: "err", text: err instanceof Error ? err.message : "Gagal memuat hasil ujian" });
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (examId) loadResults(examId);
+  }, [examId]);
+
+  async function handleAutoGrade() {
+    if (!examId) return;
+    setGrading(true);
+    setFeedback(null);
+    try {
+      await api(`/exams/${examId}/auto-grade`, { method: "POST", body: JSON.stringify({}) });
+      setFeedback({ type: "ok", text: "Auto-grade selesai dijalankan." });
+      await loadResults(examId);
+    } catch (err) {
+      setFeedback({ type: "err", text: err instanceof Error ? err.message : "Gagal menjalankan auto-grade" });
+    } finally {
+      setGrading(false);
+    }
+  }
+
+  const auto = rows.filter((r) => (r.status || "").toLowerCase().includes("auto") || (r.status || "").toLowerCase() === "graded").length;
+  const avg = rows.length > 0 ? Math.round(rows.reduce((s, r) => s + Number(r.score ?? 0), 0) / rows.length) : 0;
 
   return (
     <>
       <PageHeader
         title="Auto Grade"
-        description="Soal pilihan ganda dinilai otomatis begitu siswa mengumpulkan. Soal esai tetap menunggu review Anda."
+        description="Soal pilihan ganda dinilai otomatis begitu siswa mengumpulkan."
         actions={[
-          { label: "Terbitkan Nilai", icon: "solar:upload-bold-duotone", variant: "accent" },
-          { label: "Ekspor", icon: "solar:export-bold-duotone", variant: "secondary" },
+          {
+            label: grading ? "Memproses..." : "Jalankan Auto Grade",
+            icon: "solar:magic-stick-3-bold-duotone",
+            variant: "accent",
+            onClick: handleAutoGrade,
+            disabled: grading || !examId,
+          },
         ]}
       />
 
+      {feedback ? (
+        <div
+          className={`soft-panel mb-4 rounded-2xl p-4 text-sm ${
+            feedback.type === "ok" ? "bg-success/10 text-success" : "bg-danger/10 text-danger"
+          }`}
+        >
+          {feedback.text}
+        </div>
+      ) : null}
+
+      <div className="soft-panel mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl p-4">
+        <label className="flex items-center gap-3">
+          <span className="text-sm font-medium text-ink">Pilih Ujian</span>
+          <select
+            value={examId}
+            onChange={(e) => setExamId(e.target.value)}
+            className="rounded-xl border border-line bg-surface px-3 py-2 text-sm outline-none ring-sea focus:ring-2"
+          >
+            {exams.length === 0 ? <option value="">Belum ada ujian</option> : null}
+            {exams.map((ex) => (
+              <option key={ex.id} value={ex.id}>
+                {ex.title}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Pengumpulan" value={`${rows.length}/36`} hint="UTS Matematika XI IPA 1" icon="solar:inbox-in-bold-duotone" tone="sea" />
+        <StatCard label="Pengumpulan" value={String(rows.length)} hint="Total peserta masuk" icon="solar:inbox-in-bold-duotone" tone="sea" />
         <StatCard label="Dinilai Otomatis" value={String(auto)} hint="Tanpa koreksi manual" icon="solar:magic-stick-3-bold-duotone" tone="success" />
-        <StatCard label="Perlu Review" value={String(rows.length - auto)} hint="Memiliki soal esai" icon="solar:pen-new-square-bold-duotone" tone="accent" />
+        <StatCard label="Perlu Review" value={String(Math.max(0, rows.length - auto))} hint="Belum/perlu review" icon="solar:pen-new-square-bold-duotone" tone="accent" />
         <StatCard label="Rata-rata Skor" value={String(avg)} hint="Dari yang sudah masuk" icon="solar:chart-bold-duotone" tone="ink" />
       </section>
 
       <div className="soft-panel mt-6 flex items-center gap-3 rounded-2xl bg-gradient-to-r from-sea/10 to-accent/10 p-4 text-sm text-ink">
         <Icon icon="solar:info-circle-bold-duotone" width={20} height={20} className="text-sea" />
-        Kunci jawaban diambil dari Bank Soal. Penilaian selesai dalam hitungan detik setelah pengumpulan.
+        Kunci jawaban diambil dari soal ujian & Bank Soal.
       </div>
 
       <div className="mt-6">
-        <DataTable<Row>
-          rows={rows}
-          rowKey={(r) => r.id}
-          columns={[
-            {
-              key: "student",
-              header: "Siswa",
-              render: (r) => (
-                <div>
-                  <p className="font-medium">{r.student}</p>
-                  <p className="text-xs text-muted">{r.className}</p>
-                </div>
-              ),
-            },
-            { key: "exam", header: "Ujian", render: (r) => <span className="text-muted">{r.exam}</span> },
-            { key: "submitted", header: "Dikumpulkan", render: (r) => r.submitted },
-            {
-              key: "correct",
-              header: "Benar",
-              render: (r) => (
-                <span>
-                  {r.correct}/{r.total}
-                </span>
-              ),
-            },
-            {
-              key: "score",
-              header: "Skor Otomatis",
-              render: (r) => <span className={`font-display text-lg font-semibold ${scoreTone(r.score)}`}>{r.score}</span>,
-            },
-            {
-              key: "status",
-              header: "Status",
-              render: (r) => <Badge tone={r.status === "Dinilai Otomatis" ? "success" : "accent"}>{r.status}</Badge>,
-            },
-            {
-              key: "actions",
-              header: "Aksi",
-              render: (r) => (
-                <Button variant="secondary" className="px-3 py-1.5 text-xs">
-                  <Icon icon="solar:eye-bold-duotone" width={16} height={16} />
-                  {r.status === "Dinilai Otomatis" ? "Detail" : "Review"}
-                </Button>
-              ),
-            },
-          ]}
-        />
+        {loading ? (
+          <div className="soft-panel rounded-2xl p-6 text-sm text-muted">Memuat hasil ujian...</div>
+        ) : rows.length === 0 ? (
+          <EmptyHint
+            title="Belum ada pengumpulan ujian"
+            description="Hasil ujian siswa akan muncul di sini setelah ada peserta yang mengumpulkan."
+          />
+        ) : (
+          <DataTable<ResultRow>
+            rows={rows}
+            rowKey={(r) => r.attempt_id || r.id || r.student_id || Math.random().toString()}
+            columns={[
+              {
+                key: "student",
+                header: "Siswa",
+                render: (r) => (
+                  <div>
+                    <p className="font-medium">{r.student_name || "Siswa"}</p>
+                    <p className="text-xs text-muted">{r.class_name || "-"}</p>
+                  </div>
+                ),
+              },
+              { key: "exam", header: "Ujian", render: (r) => <span className="text-muted">{r.exam_title || "-"}</span> },
+              {
+                key: "submitted",
+                header: "Dikumpulkan",
+                render: (r) => (r.submitted_at ? String(r.submitted_at).slice(0, 16).replace("T", " ") : "-"),
+              },
+              {
+                key: "correct",
+                header: "Benar",
+                render: (r) => (
+                  <span>
+                    {r.correct_count ?? 0}/{r.total_questions ?? 0}
+                  </span>
+                ),
+              },
+              {
+                key: "score",
+                header: "Skor Otomatis",
+                render: (r) => (
+                  <span className={`font-display text-lg font-semibold ${scoreTone(Number(r.score ?? 0))}`}>
+                    {r.score ?? 0}
+                  </span>
+                ),
+              },
+              {
+                key: "status",
+                header: "Status",
+                render: (r) => <Badge tone="sea">{r.status || "Selesai"}</Badge>,
+              },
+            ]}
+          />
+        )}
       </div>
     </>
   );
