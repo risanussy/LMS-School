@@ -19,6 +19,7 @@ const options: { value: Status; active: string }[] = [
 type ClassItem = { id: string; name: string };
 type StudentItem = {
   id: string;
+  student_id?: string;
   nis?: string;
   full_name?: string;
   name?: string;
@@ -72,7 +73,7 @@ export default function GuruAbsensiPage() {
           fetchChoices<StudentItem>(`/students?class_id=${classId}`),
         );
         if (!active) return;
-        setStudents(list);
+        setStudents(list.map((item) => ({ ...item, id: item.student_id || item.id })));
       } catch (err) {
         if (!active) return;
         setFeedback({ type: "err", text: err instanceof Error ? err.message : "Gagal memuat siswa kelas" });
