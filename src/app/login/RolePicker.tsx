@@ -33,7 +33,7 @@ const quickAccounts = [
   {
     role: "orang-tua",
     label: "Orang Tua",
-    email: "ortu@aksara.sch.id",
+    email: "orangtua@aksara.sch.id",
     icon: "solar:users-group-two-rounded-bold-duotone",
   },
 ] as const;
