@@ -27,8 +27,8 @@ async function getSchoolProfile(): Promise<SchoolProfile | null> {
 }
 
 export const metadata: Metadata = {
-  title: "Profil Sekolah — Aksara",
-  description: "Visi, misi, sejarah singkat, dan fasilitas sekolah Aksara.",
+  title: "Profil Sekolah — ION EDU",
+  description: "Visi, misi, sejarah singkat, dan fasilitas sekolah ION EDU.",
 };
 
 const misi = [
@@ -39,10 +39,10 @@ const misi = [
 ];
 
 const sejarah = [
-  { year: "2005", text: "Sekolah Aksara berdiri dengan tiga rombongan belajar dan komitmen pada pendidikan yang bermakna." },
+  { year: "2005", text: "Sekolah ION EDU berdiri dengan tiga rombongan belajar dan komitmen pada pendidikan yang bermakna." },
   { year: "2014", text: "Perluasan gedung, laboratorium sains, dan perpustakaan; mulai tradisi pentas budaya tahunan." },
   { year: "2021", text: "Transisi ke pembelajaran hibrida dengan dukungan platform LMS terpadu." },
-  { year: "2026", text: "Aksara LMS digunakan seluruh peran: admin, guru, siswa, dan orang tua." },
+  { year: "2026", text: "ION EDU LMS digunakan seluruh peran: admin, guru, siswa, dan orang tua." },
 ];
 
 const fasilitas = [
@@ -70,10 +70,10 @@ export default async function ProfilPage() {
         <div>
           <p className="text-sm uppercase tracking-[0.2em] text-sea">Profil sekolah</p>
           <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight md:text-5xl">
-            Belajar dengan aksara, tumbuh dengan karakter
+            Belajar dengan ION EDU, tumbuh dengan karakter
           </h1>
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted md:text-base">
-            {profile?.name ? `${profile.name}${profile.city ? ` (${profile.city})` : ""} ` : "Aksara "}
+            {profile?.name ? `${profile.name}${profile.city ? ` (${profile.city})` : ""} ` : "ION EDU "}
             adalah sekolah yang memadukan pembelajaran hangat di kelas dengan sistem digital yang rapi, sehingga
             siswa, guru, dan orang tua bergerak bersama.
           </p>
@@ -84,7 +84,7 @@ export default async function ProfilPage() {
         <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] shadow-[var(--shadow)]">
           <Image
             src="/images/kegiatan-kelas.jpg"
-            alt="Suasana belajar kolaboratif di sekolah Aksara"
+            alt="Suasana belajar kolaboratif di sekolah ION EDU"
             fill
             priority
             sizes="(max-width: 1024px) 100vw, 50vw"
@@ -124,7 +124,7 @@ export default async function ProfilPage() {
 
       <section className="mx-auto max-w-6xl px-4 py-16 md:px-6">
         <p className="text-sm uppercase tracking-[0.2em] text-sea">Sejarah singkat</p>
-        <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight">Perjalanan Aksara</h2>
+        <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight">Perjalanan ION EDU</h2>
         <ol className="mt-8 space-y-0 border-l-2 border-sand pl-6">
           {sejarah.map((s) => (
             <li key={s.year} className="relative pb-8 last:pb-0">

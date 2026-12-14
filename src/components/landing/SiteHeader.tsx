@@ -25,7 +25,7 @@ export function SiteHeader() {
           <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-ink text-accent">
             <Icon icon="solar:square-academic-cap-bold" width={22} height={22} />
           </span>
-          <span className="font-display text-xl font-semibold tracking-tight">Aksara</span>
+          <span className="font-display text-xl font-semibold tracking-tight">ION EDU</span>
         </Link>
 
         <nav className="hidden items-center gap-6 text-sm text-muted lg:flex">

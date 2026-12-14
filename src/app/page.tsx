@@ -112,7 +112,7 @@ export default function HomePage() {
           <div className="max-w-xl">
             <p className="animate-rise text-sm uppercase tracking-[0.28em] text-accent">LMS Sekolah</p>
             <h1 className="animate-rise delay-1 mt-4 font-display text-5xl font-semibold leading-[1.05] tracking-tight md:text-7xl">
-              Aksara
+              ION EDU
             </h1>
             <p className="animate-rise delay-2 mt-5 text-base leading-relaxed text-white/75 md:text-lg">
               Satu platform untuk mengelola pembelajaran, kehadiran, ujian, dan keuangan sekolah — dari ruang admin hingga
@@ -306,7 +306,7 @@ export default function HomePage() {
                 Lebih lengkap dengan ekosistem ION EDU
               </h2>
               <p className="mt-3 text-sm text-white/65 md:text-base">
-                Fitur tambahan yang menyempurnakan Aksara — dari bank soal hingga layanan terkelola.
+                Fitur tambahan yang menyempurnakan ION EDU — dari bank soal hingga layanan terkelola.
               </p>
             </div>
             <Button href="/layanan" variant="accent" className="px-5 py-3">
@@ -335,11 +335,11 @@ export default function HomePage() {
               <Icon icon="solar:square-academic-cap-bold" width={18} height={18} />
             </span>
             <div>
-              <p className="font-display font-semibold">Aksara</p>
+              <p className="font-display font-semibold">ION EDU</p>
               <p className="text-xs text-white/55">LMS Sekolah · Frontend Next.js</p>
             </div>
           </div>
-          <p className="text-sm text-white/55">© 2026 Aksara. Siap dihubungkan ke API Gin.</p>
+          <p className="text-sm text-white/55">© 2026 ION EDU. Siap dihubungkan ke API Gin.</p>
         </div>
       </footer>
     </div>

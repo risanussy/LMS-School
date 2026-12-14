@@ -6,8 +6,8 @@ import { Icon } from "@/components/ui/Icon";
 import { API_URL } from "@/lib/api";
 
 export const metadata: Metadata = {
-  title: "Berita — Aksara",
-  description: "Kabar terbaru kegiatan, prestasi, dan pengumuman sekolah Aksara.",
+  title: "Berita — ION EDU",
+  description: "Kabar terbaru kegiatan, prestasi, dan pengumuman sekolah ION EDU.",
 };
 
 const articles = [
@@ -15,7 +15,7 @@ const articles = [
     src: "/images/prestasi-olimpiade.jpg",
     category: "Prestasi",
     date: "12 November 2026",
-    title: "Siswa Aksara Raih Medali Emas Olimpiade Sains Tingkat Kota",
+    title: "Siswa ION EDU Raih Medali Emas Olimpiade Sains Tingkat Kota",
     excerpt:
       "Tim sains kelas XI berhasil menyisihkan puluhan sekolah dan melaju ke seleksi provinsi bulan depan.",
   },
@@ -44,7 +44,7 @@ const articles = [
     src: "/images/kegiatan-kelas.jpg",
     category: "Akademik",
     date: "10 Oktober 2026",
-    title: "Aksara LMS Mulai Digunakan untuk Ujian dan Rekap Nilai",
+    title: "ION EDU LMS Mulai Digunakan untuk Ujian dan Rekap Nilai",
     excerpt: "Guru kini dapat membuat ujian, memantau nilai, dan membagikan laporan ke orang tua secara real-time.",
   },
 ];
@@ -82,7 +82,7 @@ export default async function BeritaPage() {
 
       <section className="mx-auto max-w-6xl px-4 pb-6 pt-16 md:px-6">
         <p className="text-sm uppercase tracking-[0.2em] text-sea">Berita sekolah</p>
-        <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight md:text-5xl">Kabar terbaru dari Aksara</h1>
+        <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight md:text-5xl">Kabar terbaru dari ION EDU</h1>
         <p className="mt-4 max-w-xl text-sm text-muted md:text-base">
           Prestasi, kegiatan, dan pengumuman penting untuk siswa dan orang tua.
         </p>

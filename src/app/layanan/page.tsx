@@ -5,11 +5,11 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 
 export const metadata: Metadata = {
-  title: "Layanan Managed Service — Aksara",
+  title: "Layanan Managed Service — ION EDU",
   description: "Managed service ION EDU: pendampingan, onboarding, support ber-SLA, dan pelatihan untuk sekolah.",
 };
 
-const WA_URL = "https://wa.me/6280000000000?text=Halo%20ION%20EDU%2C%20saya%20ingin%20konsultasi%20managed%20service%20Aksara";
+const WA_URL = "https://wa.me/6280000000000?text=Halo%20ION%20EDU%2C%20saya%20ingin%20konsultasi%20managed%20service%20ION%20EDU";
 
 const layanan = [
   {
@@ -58,7 +58,7 @@ export default function LayananPage() {
           Sekolah fokus mengajar, kami yang mengurus platformnya
         </h1>
         <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted md:text-base">
-          Layanan terkelola dari ION EDU memastikan Aksara berjalan stabil dan dipakai optimal oleh seluruh warga
+          Layanan terkelola dari ION EDU memastikan ION EDU berjalan stabil dan dipakai optimal oleh seluruh warga
           sekolah — tanpa perlu tim IT khusus.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
@@ -141,7 +141,7 @@ export default function LayananPage() {
           <div>
             <h2 className="font-display text-3xl font-semibold tracking-tight">Siap berangkat bersama ION EDU?</h2>
             <p className="mt-3 text-sm text-white/70 md:text-base">
-              Jadwalkan konsultasi gratis atau jelajahi demo Aksara sekarang.
+              Jadwalkan konsultasi gratis atau jelajahi demo ION EDU sekarang.
             </p>
           </div>
           <div className="flex flex-wrap gap-3 md:justify-end">

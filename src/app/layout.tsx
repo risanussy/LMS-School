@@ -15,7 +15,7 @@ const body = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "Aksara — LMS Sekolah",
+  title: "ION EDU — LMS Sekolah",
   description:
     "Platform pembelajaran sekolah untuk admin, guru, siswa, dan orang tua. Kelola kelas, ujian, absensi, dan keuangan dalam satu tempat.",
 };

@@ -416,7 +416,7 @@ export function MultiSchoolManager() {
               required
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="SMA Aksara Nusantara II"
+              placeholder="SMA ION EDU Nusantara II"
               className="mt-1 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm"
             />
           </label>
@@ -426,7 +426,7 @@ export function MultiSchoolManager() {
               <input
                 value={form.code}
                 onChange={(e) => setForm({ ...form, code: e.target.value })}
-                placeholder="SMA-AKSARA-2"
+                placeholder="SMA-ION-EDU-2"
                 className="mt-1 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm"
               />
             </label>

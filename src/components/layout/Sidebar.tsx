@@ -33,7 +33,7 @@ export function Sidebar({ role, items, open, onClose }: Props) {
               <Icon icon="solar:square-academic-cap-bold" width={22} height={22} />
             </span>
             <div>
-              <p className="font-display text-lg font-semibold tracking-tight">Aksara</p>
+              <p className="font-display text-lg font-semibold tracking-tight">ION EDU</p>
               <p className="text-xs text-white/60">{roleLabels[role]}</p>
             </div>
           </Link>

@@ -10,7 +10,7 @@ export function SiteFooter() {
             <Icon icon="solar:square-academic-cap-bold" width={18} height={18} />
           </span>
           <div>
-            <p className="font-display font-semibold">Aksara</p>
+            <p className="font-display font-semibold">ION EDU</p>
             <p className="text-xs text-white/55">LMS Sekolah · didukung ION EDU</p>
           </div>
         </div>
@@ -21,7 +21,7 @@ export function SiteFooter() {
           <Link href="/layanan" className="hover:text-white">Layanan</Link>
           <Link href="/login" className="hover:text-white">Masuk</Link>
         </nav>
-        <p className="text-sm text-white/55">© 2026 Aksara.</p>
+        <p className="text-sm text-white/55">© 2026 ION EDU.</p>
       </div>
     </footer>
   );

@@ -14,7 +14,7 @@ export default function LoginPage() {
               <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-accent text-ink">
                 <Icon icon="solar:square-academic-cap-bold" width={22} height={22} />
               </span>
-              <span className="font-display text-xl font-semibold">Aksara</span>
+              <span className="font-display text-xl font-semibold">ION EDU</span>
             </Link>
             <div>
               <h1 className="max-w-md font-display text-5xl font-semibold leading-tight">
@@ -24,7 +24,7 @@ export default function LoginPage() {
                 Gunakan akun sekolah Anda untuk mengakses pembelajaran.
               </p>
             </div>
-            <p className="text-sm text-white/50">Aksara — ruang belajar bersama.</p>
+            <p className="text-sm text-white/50">ION EDU — ruang belajar bersama.</p>
           </div>
         </section>
 
@@ -34,7 +34,7 @@ export default function LoginPage() {
               <Icon icon="solar:arrow-left-linear" width={16} height={16} />
               Kembali ke beranda
             </Link>
-            <h2 className="font-display text-3xl font-semibold tracking-tight text-ink">Masuk ke Aksara</h2>
+            <h2 className="font-display text-3xl font-semibold tracking-tight text-ink">Masuk ke ION EDU</h2>
             <p className="mt-2 text-sm text-muted">Masukkan email dan kata sandi akun Anda.</p>
 
             <Suspense fallback={<div className="mt-8 h-80 animate-pulse rounded-2xl bg-foam" />}>
