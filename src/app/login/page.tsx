@@ -11,9 +11,9 @@ export default function LoginPage() {
           <div className="mesh absolute inset-0 opacity-35" />
           <div className="relative z-10 flex flex-col justify-between p-10">
             <Link href="/" className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-accent text-ink">
-                <Icon icon="solar:square-academic-cap-bold" width={22} height={22} />
-              </span>
+              <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-2xl bg-white p-1.5 shadow-sm">
+              <img src="/ion%20edu.png" alt="ION EDU" className="h-full w-full object-contain" />
+            </span>
               <span className="font-display text-xl font-semibold">ION EDU</span>
             </Link>
             <div>

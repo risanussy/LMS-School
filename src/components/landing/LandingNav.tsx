@@ -9,54 +9,49 @@ export function LandingNav() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="absolute inset-x-0 top-0 z-50">
+    <header className="bg-white border-b border-[#126AC8]/12 text-[#0F2942] absolute inset-x-0 top-0 z-50">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 md:px-6">
-        <Link href="/" className="flex items-center gap-3 text-white">
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-accent text-ink">
-            <Icon icon="solar:square-academic-cap-bold" width={22} height={22} />
-          </span>
-          <span className="font-display text-xl font-semibold tracking-tight">ION EDU</span>
-        </Link>
+        <Link href="/" className="flex items-center gap-3 text-[#0F2942]"><img src="/ion%20edu.png" alt="ION EDU" className="h-9 w-9 shrink-0 object-contain" /><span className="font-display text-lg font-bold tracking-tight text-[#0F2942]">ION EDU</span></Link>
 
-        <nav className="hidden items-center gap-6 text-sm text-white/80 lg:flex">
-          <a href="#fitur" className="hover:text-white">
+        <nav className="hidden items-center gap-6 text-sm text-[#0F2942]/80 lg:flex">
+          <a href="#fitur" className="hover:text-[#0F2942]">
             Fitur
           </a>
-          <a href="#kegiatan" className="hover:text-white">
+          <a href="#kegiatan" className="hover:text-[#0F2942]">
             Kegiatan
           </a>
-          <a href="#prestasi" className="hover:text-white">
+          <a href="#prestasi" className="hover:text-[#0F2942]">
             Prestasi
           </a>
-          <a href="#peran" className="hover:text-white">
+          <a href="#peran" className="hover:text-[#0F2942]">
             Peran
           </a>
-          <Link href="/profil" className="hover:text-white">
+          <Link href="/profil" className="hover:text-[#0F2942]">
             Profil
           </Link>
-          <Link href="/berita" className="hover:text-white">
+          <Link href="/berita" className="hover:text-[#0F2942]">
             Berita
           </Link>
-          <Link href="/ppdb" className="hover:text-white">
+          <Link href="/ppdb" className="hover:text-[#0F2942]">
             PPDB
           </Link>
-          <Link href="/layanan" className="hover:text-white">
+          <Link href="/layanan" className="hover:text-[#0F2942]">
             Layanan
           </Link>
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
-          <Button href="/login" variant="ghost" className="text-white hover:bg-white/10">
+          <Button href="/login" variant="ghost" className="text-[#0F2942] hover:bg-white/10">
             Masuk
           </Button>
           <Button href="/login" variant="accent">
-            Coba Demo
+            <span className="text-white">Coba Demo</span>
           </Button>
         </div>
 
         <button
           type="button"
-          className="rounded-xl bg-white/10 p-2 text-white lg:hidden"
+          className="rounded-xl bg-white/10 p-2 text-[#0F2942] lg:hidden"
           onClick={() => setOpen((v) => !v)}
           aria-label="Menu"
         >
@@ -65,7 +60,7 @@ export function LandingNav() {
       </div>
 
       {open ? (
-        <div className="mx-4 rounded-2xl border border-white/10 bg-ink/95 p-4 text-white backdrop-blur lg:hidden">
+        <div className="mx-4 rounded-2xl border border-white/10 bg-white/95 p-4 text-[#0F2942] backdrop-blur lg:hidden">
           <div className="flex flex-col gap-3 text-sm">
             <a href="#fitur" onClick={() => setOpen(false)}>
               Fitur

@@ -19,14 +19,9 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-surface/90 backdrop-blur">
+    <header className="bg-white border-b border-[#126AC8]/12 text-[#0F2942] sticky top-0 z-50 border-b border-line bg-surface/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:px-6">
-        <Link href="/" className="flex items-center gap-3 text-ink">
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-ink text-accent">
-            <Icon icon="solar:square-academic-cap-bold" width={22} height={22} />
-          </span>
-          <span className="font-display text-xl font-semibold tracking-tight">ION EDU</span>
-        </Link>
+        <Link href="/" className="flex items-center gap-3 text-ink"><img src="/ion%20edu.png" alt="ION EDU" className="h-9 w-9 shrink-0 object-contain" /><span className="font-display text-lg font-bold tracking-tight text-[#0F2942]">ION EDU</span></Link>
 
         <nav className="hidden items-center gap-6 text-sm text-muted lg:flex">
           {links.map((l) => (
