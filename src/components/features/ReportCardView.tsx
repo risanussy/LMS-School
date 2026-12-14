@@ -1,180 +1,233 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
-import { DataTable } from "@/components/ui/DataTable";
+import { Button } from "@/components/ui/Button";
+import { DataTable, type Column } from "@/components/ui/DataTable";
 import { EmptyHint } from "@/components/ui/EmptyHint";
 import { Icon } from "@/components/ui/Icon";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatCard } from "@/components/ui/StatCard";
-import { API_URL, api, fetchChoices } from "@/lib/api";
+import { API_URL, api } from "@/lib/api";
 
-type ReportCardSummary = {
-  id: string;
+type ReportSubjectItem = {
+  subject_id?: string;
+  subject_name: string;
+  avg_assignment: number;
+  avg_exam: number;
+  final_score: number;
+  letter_grade: string;
+};
+
+type ReportCardData = {
+  id?: string;
+  student_id?: string;
   student_name?: string;
   semester?: string;
-  class_name?: string;
   average_score?: number;
-  status?: string;
+  letter_grade?: string;
+  rank?: number;
+  class_size?: number;
+  items?: ReportSubjectItem[];
 };
 
-type SubjectRow = {
-  subject_name?: string;
-  subject?: string;
-  teacher_name?: string;
-  teacher?: string;
-  knowledge_score?: number;
-  skill_score?: number;
-  final_score?: number;
-  grade?: string;
-};
-
-type Props = {
-  title: string;
-  description: string;
-  studentName: string;
-};
-
-export function ReportCardView({ title, description, studentName }: Props) {
-  const [cards, setCards] = useState<ReportCardSummary[]>([]);
-  const [subjects, setSubjects] = useState<SubjectRow[]>([]);
+export function ReportCardView(_props?: { title?: string; description?: string; studentName?: string }) {
+  const [report, setReport] = useState<ReportCardData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    let active = true;
-    async function load() {
-      setLoading(true);
-      setError("");
-      try {
-        const list = await fetchChoices<ReportCardSummary>("/report-cards");
-        if (!active) return;
-        setCards(list);
-        if (list.length > 0) {
-          const detail = await api<{ subjects?: SubjectRow[]; items?: SubjectRow[] }>(`/report-cards/${list[0].id}`).catch(
-            (): { subjects?: SubjectRow[]; items?: SubjectRow[] } => ({ subjects: [] }),
-          );
-          if (!active) return;
-          setSubjects(detail.subjects || detail.items || []);
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const res = await api<ReportCardData | ReportCardData[]>("/report-cards");
+      const current = Array.isArray(res) ? (res[0] ?? null) : res;
+      if (current?.id) {
+        try {
+          const detail = await api<ReportCardData>(`/report-cards/${current.id}`);
+          setReport({ ...current, ...detail });
+        } catch {
+          setReport(current);
         }
-      } catch (err) {
-        if (!active) return;
-        setError(err instanceof Error ? err.message : "Gagal memuat rapor");
-      } finally {
-        if (active) setLoading(false);
+      } else {
+        setReport(current);
       }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal memuat rapor");
+    } finally {
+      setLoading(false);
     }
-    load();
-    return () => {
-      active = false;
-    };
   }, []);
 
-  const current = cards[0];
-  const avg =
-    current?.average_score !== undefined
-      ? String(current.average_score)
-      : subjects.length > 0
-        ? (subjects.reduce((s, r) => s + Number(r.final_score ?? 0), 0) / subjects.length).toFixed(1)
-        : "-";
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   async function handleDownloadPdf() {
-    if (!current) return;
+    if (!report?.id) return;
+    setDownloading(true);
+    setError("");
     try {
-      const token = typeof window !== "undefined" ? localStorage.getItem("aksara_token") : null;
-      const res = await fetch(`${API_URL}/report-cards/${current.id}/pdf`, {
+      const token =
+        typeof window !== "undefined" ? localStorage.getItem("aksara_token") : null;
+      const resp = await fetch(`${API_URL}/report-cards/${report.id}/pdf`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
-      if (!res.ok) throw new Error("Gagal mengunduh PDF rapor");
-      const blob = await res.blob();
+      if (!resp.ok) {
+        throw new Error("Gagal mengunduh rapor");
+      }
+      const blob = await resp.blob();
       const url = URL.createObjectURL(blob);
-      window.open(url, "_blank", "noopener,noreferrer");
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `rapor-${report.semester || "semester"}.html`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal mengunduh PDF rapor");
+      setError(err instanceof Error ? err.message : "Gagal mengunduh rapor");
+    } finally {
+      setDownloading(false);
     }
   }
 
+  const items = report?.items ?? [];
+
+  const columns: Column<ReportSubjectItem>[] = [
+    {
+      key: "subject_name",
+      header: "Mata Pelajaran",
+      render: (r) => (
+        <span className="font-semibold text-ink">{r.subject_name}</span>
+      ),
+    },
+    {
+      key: "avg_assignment",
+      header: "Rata-rata Tugas",
+      render: (r) => (
+        <span className="text-muted">
+          {Number(r.avg_assignment ?? 0).toFixed(1)}
+        </span>
+      ),
+    },
+    {
+      key: "avg_exam",
+      header: "Rata-rata Ujian",
+      render: (r) => (
+        <span className="text-muted">{Number(r.avg_exam ?? 0).toFixed(1)}</span>
+      ),
+    },
+    {
+      key: "final_score",
+      header: "Nilai Akhir",
+      render: (r) => (
+        <span className="font-semibold text-ink">
+          {Number(r.final_score ?? 0).toFixed(1)}
+        </span>
+      ),
+    },
+    {
+      key: "letter_grade",
+      header: "Predikat",
+      render: (r) => <Badge tone="sea">{r.letter_grade || "-"}</Badge>,
+    },
+  ];
+
   return (
-    <>
+    <div className="space-y-6">
       <PageHeader
-        title={title}
-        description={description}
+        title="Rapor Akademik"
+        description={
+          report?.semester
+            ? `Rekapitulasi nilai semester ${report.semester}`
+            : "Tinjau capaian nilai tugas, ujian, rata-rata, dan peringkat kelas Anda."
+        }
         actions={[
           {
-            label: "Download PDF",
-            icon: "solar:download-minimalistic-bold-duotone",
-            variant: "accent",
-            onClick: handleDownloadPdf,
-            disabled: !current,
-          },
-          {
-            label: "Cetak",
-            icon: "solar:printer-bold-duotone",
+            label: "Muat Ulang",
+            icon: "solar:refresh-bold-duotone",
             variant: "secondary",
-            onClick: () => window.print(),
+            onClick: () => void load(),
           },
+          ...(report?.id
+            ? [
+                {
+                  label: downloading ? "Mengunduh..." : "Unduh Rapor",
+                  icon: "solar:download-minimalistic-bold-duotone",
+                  disabled: downloading,
+                  onClick: () => void handleDownloadPdf(),
+                },
+              ]
+            : []),
         ]}
       />
 
       {error ? (
-        <div className="soft-panel mb-4 rounded-2xl border border-danger/30 bg-danger/5 p-4 text-sm text-danger">
-          {error}
+        <div
+          role="alert"
+          className="flex items-center gap-2 rounded-xl border border-danger/25 bg-danger/10 p-4 text-sm font-medium text-danger"
+        >
+          <Icon icon="solar:danger-triangle-bold-duotone" width={18} height={18} />
+          <span>{error}</span>
         </div>
       ) : null}
 
-      <section className="soft-panel rounded-2xl bg-gradient-to-r from-sea/10 to-accent/10 p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="rounded-2xl bg-surface p-3 text-sea">
-              <Icon icon="solar:diploma-bold-duotone" width={32} height={32} />
-            </div>
-            <div>
-              <p className="text-xs uppercase tracking-wide text-muted">
-                Rapor Digital · {current?.semester || "Semester Berjalan"}
-              </p>
-              <h2 className="font-display text-2xl font-semibold text-ink">
-                {current?.student_name || studentName}
-              </h2>
-              <p className="text-sm text-muted">{current?.class_name || "Kelas aktif"}</p>
-            </div>
-          </div>
-          <Badge tone={current ? "success" : "muted"}>{current?.status || (current ? "Sudah Terbit" : "Belum Terbit")}</Badge>
-        </div>
-      </section>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <StatCard
+          label="Rata-rata Keseluruhan"
+          value={Number(report?.average_score ?? 0).toFixed(2)}
+          icon="solar:medal-ribbons-star-bold-duotone"
+          tone="sea"
+        />
+        <StatCard
+          label="Huruf Mutu"
+          value={report?.letter_grade || "-"}
+          icon="solar:award-bold-duotone"
+          tone="accent"
+        />
+        <StatCard
+          label="Peringkat Kelas"
+          value={
+            report?.rank
+              ? `${report.rank}${report.class_size ? ` / ${report.class_size}` : ""}`
+              : "-"
+          }
+          icon="solar:cup-star-bold-duotone"
+          tone="success"
+        />
+      </div>
 
-      <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <StatCard label="Rata-rata Nilai" value={avg} hint="Semua mata pelajaran" icon="solar:chart-bold-duotone" tone="sea" />
-        <StatCard label="Jumlah Rapor" value={String(cards.length)} hint="Tersedia di sistem" icon="solar:diploma-bold-duotone" tone="accent" />
-        <StatCard label="Mata Pelajaran" value={String(subjects.length)} hint="Tercatat di rapor" icon="solar:book-2-bold-duotone" tone="ink" />
-      </section>
-
-      <h2 className="mb-3 mt-8 font-display text-xl font-semibold text-ink">Nilai Mata Pelajaran</h2>
-      {loading ? (
-        <div className="soft-panel rounded-2xl p-6 text-sm text-muted">Memuat detail rapor...</div>
-      ) : subjects.length === 0 ? (
-        <EmptyHint title="Belum ada rapor terbit" description="Detail nilai rapor akan tampil setelah rapor diterbitkan sekolah." />
+      {!loading && items.length === 0 ? (
+        <EmptyHint
+          title="Rincian nilai rapor belum tersedia"
+          description="Nilai mata pelajaran akan tampil setelah rekap nilai semester diproses."
+        />
       ) : (
-        <DataTable<SubjectRow>
-          rows={subjects}
-          rowKey={(r) => `${r.subject_name || r.subject || "mapel"}-${r.teacher_name || r.teacher || ""}`}
-          columns={[
-            {
-              key: "subject",
-              header: "Mata Pelajaran",
-              render: (r) => (
-                <div>
-                  <p className="font-medium">{r.subject_name || r.subject || "-"}</p>
-                  <p className="text-xs text-muted">{r.teacher_name || r.teacher || "-"}</p>
-                </div>
-              ),
-            },
-            { key: "knowledge", header: "Pengetahuan", render: (r) => r.knowledge_score ?? "-" },
-            { key: "skill", header: "Keterampilan", render: (r) => r.skill_score ?? "-" },
-            { key: "final", header: "Nilai Akhir", render: (r) => <span className="font-semibold">{r.final_score ?? "-"}</span> },
-            { key: "grade", header: "Predikat", render: (r) => <Badge tone="sea">{r.grade || "-"}</Badge> },
-          ]}
+        <DataTable<ReportSubjectItem>
+          columns={columns}
+          rows={items}
+          rowKey={(r) => r.subject_id || r.subject_name}
+          loading={loading}
         />
       )}
-    </>
+
+      {report?.id ? (
+        <div className="flex justify-end">
+          <Button
+            disabled={downloading}
+            onClick={() => void handleDownloadPdf()}
+          >
+            <Icon
+              icon="solar:file-download-bold-duotone"
+              width={18}
+              height={18}
+            />
+            {downloading ? "Mengunduh Rapor..." : "Unduh Dokumen Rapor"}
+          </Button>
+        </div>
+      ) : null}
+    </div>
   );
 }

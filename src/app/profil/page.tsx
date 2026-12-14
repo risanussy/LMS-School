@@ -177,3 +177,20 @@ export default async function ProfilPage() {
     </div>
   );
 }
+
+
+      <section className="mx-auto max-w-5xl space-y-4 px-4 pb-12">
+        <h2 className="font-display text-xl font-bold text-ink">Galeri Kegiatan</h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            { title: "Kegiatan Belajar Mengajar", caption: "Pembelajaran aktif berbasis proyek dan diskusi kelas." },
+            { title: "Laboratorium & Riset", caption: "Praktik teknologi informasi dan eksperimen terarah." },
+            { title: "Prestasi & Ekstrakurikuler", caption: "Pengembangan bakat, kepemimpinan, dan karakter siswa." },
+          ].map((g) => (
+            <div key={g.title} className="soft-panel rounded-2xl p-5">
+              <p className="font-semibold text-ink">{g.title}</p>
+              <p className="mt-1 text-xs text-muted">{g.caption}</p>
+            </div>
+          ))}
+        </div>
+      </section>

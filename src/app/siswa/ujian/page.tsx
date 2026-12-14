@@ -1,2 +1,5 @@
-import {LiveModule} from "@/components/features/LiveModule";
-export default function Page(){return <LiveModule title="Ujian Saya" endpoint="/exams"/>;}
+import { StudentExams } from "@/components/features/StudentExams";
+
+export default function Page() {
+  return <StudentExams />;
+}

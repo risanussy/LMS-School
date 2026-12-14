@@ -1,2 +1,5 @@
-import { LiveModule } from "@/components/features/LiveModule";
-export default function Page() {return <LiveModule title="Keuangan" endpoint="/admin/finance"/>;}
+import { AdminFinanceManager } from "@/components/features/AdminFinanceManager";
+
+export default function Page() {
+  return <AdminFinanceManager />;
+}

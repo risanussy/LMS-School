@@ -1,2 +1,5 @@
-import { LiveModule } from "@/components/features/LiveModule";
-export default function Page() {return <LiveModule title="Pengajuan Cuti" endpoint="/admin/leaves"/>;}
+import { AdminLeavesManager } from "@/components/features/AdminLeavesManager";
+
+export default function Page() {
+  return <AdminLeavesManager />;
+}

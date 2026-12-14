@@ -1,2 +1,5 @@
-import { LiveModule } from "@/components/features/LiveModule";
-export default function Page() {return <LiveModule title="Absensi QR" endpoint="/admin/qr-attendance"/>;}
+import { AdminQrAttendance } from "@/components/features/AdminQrAttendance";
+
+export default function Page() {
+  return <AdminQrAttendance />;
+}
