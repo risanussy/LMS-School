@@ -2,6 +2,7 @@
 
 import { CrudPage, type CrudRow } from "@/components/features/CrudPage";
 import { Badge } from "@/components/ui/Badge";
+import { AdminPasswordResetBox } from "@/components/features/AdminPasswordResetBox";
 
 type TeacherRow = CrudRow & {
   full_name?: string;
@@ -16,7 +17,8 @@ type TeacherRow = CrudRow & {
 
 export default function AdminGuruPage() {
   return (
-    <CrudPage<TeacherRow>
+    <>
+      <CrudPage<TeacherRow>
       title="Data Guru"
       description="Kelola daftar pengajar, NIP, mata pelajaran, dan status keaktifan."
       endpoint="/admin/teachers"
@@ -109,5 +111,7 @@ export default function AdminGuruPage() {
         { label: "Status", render: (r) => r.status || "aktif" },
       ]}
     />
+        <AdminPasswordResetBox />
+    </>
   );
 }

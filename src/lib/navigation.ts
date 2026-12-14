@@ -19,6 +19,7 @@ export const adminNav: NavItem[] = [
   { label: "Siswa", href: "/admin/siswa", icon: "solar:users-group-rounded-bold-duotone" },
   { label: "Guru", href: "/admin/guru", icon: "solar:user-speak-bold-duotone" },
   { label: "Orang Tua", href: "/admin/orang-tua", icon: "solar:users-group-two-rounded-bold-duotone" },
+  { label: "Mapel", href: "/admin/mapel", icon: "solar:square-academic-cap-bold-duotone" },
   { label: "Kelas", href: "/admin/kelas", icon: "solar:square-academic-cap-bold-duotone" },
   { label: "Absensi", href: "/admin/absensi", icon: "solar:checklist-minimalistic-bold-duotone" },
   { label: "Ujian", href: "/admin/ujian", icon: "solar:document-text-bold-duotone" },

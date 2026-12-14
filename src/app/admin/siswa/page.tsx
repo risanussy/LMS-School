@@ -2,6 +2,7 @@
 
 import { CrudPage, type CrudRow } from "@/components/features/CrudPage";
 import { Badge } from "@/components/ui/Badge";
+import { AdminPasswordResetBox } from "@/components/features/AdminPasswordResetBox";
 
 type StudentRow = CrudRow & {
   full_name?: string;
@@ -18,7 +19,8 @@ type StudentRow = CrudRow & {
 
 export default function AdminSiswaPage() {
   return (
-    <CrudPage<StudentRow>
+    <>
+      <CrudPage<StudentRow>
       title="Data Siswa"
       description="Kelola data siswa, NIS, penempatan kelas, dan relasi orang tua."
       endpoint="/admin/students"
@@ -107,5 +109,7 @@ export default function AdminSiswaPage() {
         { label: "Orang Tua", render: (r) => r.parent_name || "—" },
       ]}
     />
+        <AdminPasswordResetBox />
+    </>
   );
 }
