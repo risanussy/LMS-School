@@ -141,13 +141,13 @@ export default function PpdbPage() {
                 <span
                   className={`absolute -left-[33px] top-1 h-3.5 w-3.5 rounded-full border-2 border-ink ${
                     i === 0 ? "bg-accent" : "bg-sea-bright"
-                  }`}
+                  } text-white`}
                 />
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="font-display text-lg font-semibold">{g.name}</p>
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                      i === 0 ? "bg-accent text-ink" : "bg-white/10 text-white/70"
+                      i === 0 ? "bg-accent text-white" : "bg-white/10 text-white/70"
                     }`}
                   >
                     {g.status}
@@ -164,7 +164,7 @@ export default function PpdbPage() {
       {toast ? (
         <div
           role="status"
-          className="fixed bottom-6 left-1/2 z-[60] flex w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 items-start gap-3 rounded-2xl bg-ink p-4 text-white shadow-[var(--shadow)]"
+          className="fixed bottom-6 left-1/2 z-[60] flex w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 items-start gap-3 rounded-2xl bg-foam p-4 text-sea shadow-[var(--shadow)]"
         >
           <Icon icon="solar:check-circle-bold" className="mt-0.5 shrink-0 text-accent" width={22} height={22} />
           <div className="text-sm">

@@ -399,7 +399,7 @@ export function AdminFinanceManager() {
               onClick={() => setStatusFilter(tab.id)}
               className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
                 statusFilter === tab.id
-                  ? "bg-ink text-white"
+                  ? "bg-ink text-[#0F2942]"
                   : "bg-foam text-ink hover:bg-sand"
               }`}
             >
@@ -413,7 +413,7 @@ export function AdminFinanceManager() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Cari nama siswa atau judul tagihan..."
-          className="w-full rounded-xl border border-line bg-white px-3.5 py-2 text-sm text-ink sm:w-72 focus:border-sea focus:outline-none"
+          className="w-full rounded-xl border border-line bg-white px-3.5 py-2 text-sm text-[#126AC8] sm:w-72 focus:border-sea focus:outline-none"
         />
       </div>
 
@@ -448,7 +448,7 @@ export function AdminFinanceManager() {
                 className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                   targetMode === m.id
                     ? "border-sea bg-sea/10 text-sea"
-                    : "border-line bg-white text-ink hover:bg-foam"
+                    : "border-line bg-white text-[#126AC8] hover:bg-foam"
                 }`}
               >
                 {m.label}
@@ -463,7 +463,7 @@ export function AdminFinanceManager() {
                 required
                 value={studentId}
                 onChange={(e) => setStudentId(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm"
+                className="mt-1 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-[#126AC8]"
               >
                 <option value="">-- Pilih siswa --</option>
                 {students.map((s) => (
@@ -482,7 +482,7 @@ export function AdminFinanceManager() {
                 required
                 value={classId}
                 onChange={(e) => setClassId(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm"
+                className="mt-1 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-[#126AC8]"
               >
                 <option value="">-- Pilih kelas --</option>
                 {classes.map((c) => (

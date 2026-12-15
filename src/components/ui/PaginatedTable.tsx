@@ -85,7 +85,7 @@ export function PaginatedTable<T>({
               value={search.value}
               onChange={(e) => search.onChange(e.target.value)}
               placeholder={search.placeholder ?? "Cari data..."}
-              className="w-full rounded-xl border border-line bg-white py-2 pr-8 pl-9 text-sm text-ink placeholder:text-muted/70 focus:border-sea focus:outline-none focus:ring-2 focus:ring-sea/15"
+              className="w-full rounded-xl border border-line bg-white py-2 pr-8 pl-9 text-sm text-[#126AC8] placeholder:text-muted/70 focus:border-sea focus:outline-none focus:ring-2 focus:ring-sea/15"
             />
             {search.value ? (
               <button
@@ -109,7 +109,7 @@ export function PaginatedTable<T>({
             aria-label="Baris per halaman"
             value={pagination.limit}
             onChange={(e) => pagination.onLimitChange?.(Number(e.target.value))}
-            className="rounded-xl border border-line bg-white px-2.5 py-1.5 text-xs font-medium text-ink focus:border-sea focus:outline-none"
+            className="rounded-xl border border-line bg-white px-2.5 py-1.5 text-xs font-medium text-[#126AC8] focus:border-sea focus:outline-none"
           >
             {pageSizes.map((size) => (
               <option key={size} value={size}>
@@ -137,7 +137,7 @@ export function PaginatedTable<T>({
           type="button"
           disabled={pagination.page <= 1 || loading}
           onClick={() => pagination.onPageChange(pagination.page - 1)}
-          className="inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-white px-2.5 font-medium text-ink transition hover:bg-foam disabled:cursor-not-allowed disabled:opacity-45"
+          className="inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-white px-2.5 font-medium text-[#126AC8] transition hover:bg-foam disabled:cursor-not-allowed disabled:opacity-45"
         >
           <Icon icon="solar:alt-arrow-left-linear" width={14} height={14} />
           <span className="hidden sm:inline">Sebelumnya</span>
@@ -156,8 +156,8 @@ export function PaginatedTable<T>({
               onClick={() => pagination.onPageChange(p)}
               className={`inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-2 font-semibold transition ${
                 p === pagination.page
-                  ? "bg-ink text-white"
-                  : "border border-line bg-white text-ink hover:bg-foam"
+                  ? "bg-ink text-[#0F2942]"
+                  : "border border-line bg-white text-[#126AC8] hover:bg-foam"
               }`}
             >
               {p}
@@ -169,7 +169,7 @@ export function PaginatedTable<T>({
           type="button"
           disabled={pagination.page >= totalPages || loading}
           onClick={() => pagination.onPageChange(pagination.page + 1)}
-          className="inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-white px-2.5 font-medium text-ink transition hover:bg-foam disabled:cursor-not-allowed disabled:opacity-45"
+          className="inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-white px-2.5 font-medium text-[#126AC8] transition hover:bg-foam disabled:cursor-not-allowed disabled:opacity-45"
         >
           <span className="hidden sm:inline">Berikutnya</span>
           <Icon icon="solar:alt-arrow-right-linear" width={14} height={14} />

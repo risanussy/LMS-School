@@ -204,7 +204,7 @@ export function GuruResources({ kind }: { kind: "materials" | "assignments" }) {
                 ? "Modul Persamaan Linear"
                 : "Latihan Soal Bab 1"
             }
-            className="mt-1 block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-normal text-ink"
+            className="mt-1 block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-normal text-[#126AC8]"
           />
         </label>
 
@@ -213,7 +213,7 @@ export function GuruResources({ kind }: { kind: "materials" | "assignments" }) {
           <select
             name="class_id"
             required
-            className="mt-1 block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-normal text-ink"
+            className="mt-1 block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-normal text-[#126AC8]"
           >
             <option value="">Pilih kelas</option>
             {options.classes.map((o) => (
@@ -229,7 +229,7 @@ export function GuruResources({ kind }: { kind: "materials" | "assignments" }) {
           <select
             name="subject_id"
             required
-            className="mt-1 block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-normal text-ink"
+            className="mt-1 block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-normal text-[#126AC8]"
           >
             <option value="">Pilih mata pelajaran</option>
             {options.subjects.map((o) => (
@@ -247,7 +247,7 @@ export function GuruResources({ kind }: { kind: "materials" | "assignments" }) {
               name="file_url"
               type="url"
               placeholder="https://..."
-              className="mt-1 block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-normal text-ink"
+              className="mt-1 block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-normal text-[#126AC8]"
             />
           </label>
         ) : (
@@ -257,7 +257,7 @@ export function GuruResources({ kind }: { kind: "materials" | "assignments" }) {
               required
               type="datetime-local"
               name="due_date"
-              className="mt-1 block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-normal text-ink"
+              className="mt-1 block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-normal text-[#126AC8]"
             />
           </label>
         )}
@@ -267,7 +267,7 @@ export function GuruResources({ kind }: { kind: "materials" | "assignments" }) {
           <textarea
             name={kind === "materials" ? "description" : "instructions"}
             rows={2}
-            className="mt-1 block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-normal text-ink"
+            className="mt-1 block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-normal text-[#126AC8]"
           />
         </label>
 
@@ -333,7 +333,7 @@ export function GuruResources({ kind }: { kind: "materials" | "assignments" }) {
                   <td className="px-4 py-3.5">
                     <div className="flex flex-wrap items-center gap-2">
                       {kind === "materials" ? (
-                        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink hover:bg-foam">
+                        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-white px-3 py-1.5 text-xs font-semibold text-[#126AC8] hover:bg-foam">
                           <Icon
                             icon="solar:upload-minimalistic-bold-duotone"
                             width={15}
@@ -417,7 +417,7 @@ export function GuruResources({ kind }: { kind: "materials" | "assignments" }) {
               description="Pengumpulan tugas siswa akan muncul di sini setelah dikirim."
             />
           ) : (
-            <div className="divide-y divide-line rounded-xl border border-line bg-white">
+            <div className="divide-y divide-line rounded-xl border border-line bg-white text-[#126AC8]">
               {submissionsModal.rows.map((sub) => (
                 <div
                   key={sub.id}

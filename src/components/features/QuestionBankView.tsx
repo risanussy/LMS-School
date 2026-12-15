@@ -20,12 +20,19 @@ export type QuestionBankRow = {
   difficulty?: string;
   total?: number;
   question_count?: number;
-  pg?: number;
-  essay?: number;
+  questions_count?: number;
   author?: string;
   author_name?: string;
   updated?: string;
   updated_at?: string;
+};
+
+type BankQuestionItem = {
+  id: string;
+  question_text: string;
+  options?: string[] | string;
+  correct_answer?: string;
+  points?: number;
 };
 
 function difficultyTone(d?: string) {
@@ -33,6 +40,19 @@ function difficultyTone(d?: string) {
   if (s === "mudah" || s === "easy") return "success" as const;
   if (s === "sulit" || s === "hard") return "danger" as const;
   return "accent" as const;
+}
+
+function parseOptions(raw?: string[] | string): string[] {
+  if (Array.isArray(raw)) return raw;
+  if (typeof raw === "string") {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed.map(String);
+    } catch {
+      return raw.split(",").map((s) => s.trim()).filter(Boolean);
+    }
+  }
+  return [];
 }
 
 type Props = {
@@ -51,19 +71,42 @@ export function QuestionBankView({
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
+  // Create modal
   const [openCreate, setOpenCreate] = useState(false);
   const [bankTitle, setBankTitle] = useState("");
   const [difficulty, setDifficulty] = useState("medium");
   const [saving, setSaving] = useState(false);
 
+  // Edit modal
+  const [editBank, setEditBank] = useState<QuestionBankRow | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editDifficulty, setEditDifficulty] = useState("medium");
+  const [updating, setUpdating] = useState(false);
+  const [deletingId, setDeletingId] = useState("");
+
+  // Manage questions modal
   const [targetBank, setTargetBank] = useState<QuestionBankRow | null>(null);
+  const [bankQuestions, setBankQuestions] = useState<BankQuestionItem[]>([]);
+  const [loadingItems, setLoadingItems] = useState(false);
   const [importMode, setImportMode] = useState<"single" | "bulk">("single");
   const [questionText, setQuestionText] = useState("");
   const [optionsRaw, setOptionsRaw] = useState("Pilihan A, Pilihan B, Pilihan C, Pilihan D");
   const [correctAnswer, setCorrectAnswer] = useState("Pilihan A");
   const [points, setPoints] = useState("5");
   const [bulkJson, setBulkJson] = useState(
-    () => JSON.stringify([{ question_text: "Berapakah hasil 12 + 8?", options: ["18", "20", "22", "24"], correct_answer: "20", points: 10 }], null, 2),
+    () =>
+      JSON.stringify(
+        [
+          {
+            question_text: "Berapakah hasil 12 + 8?",
+            options: ["18", "20", "22", "24"],
+            correct_answer: "20",
+            points: 10,
+          },
+        ],
+        null,
+        2,
+      ),
   );
   const [importingItems, setImportingItems] = useState(false);
 
@@ -74,9 +117,7 @@ export function QuestionBankView({
       const list = await fetchChoices<QuestionBankRow>("/question-banks");
       setRows(list);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Gagal memuat bank soal",
-      );
+      setError(err instanceof Error ? err.message : "Gagal memuat bank soal");
     } finally {
       setLoading(false);
     }
@@ -85,6 +126,18 @@ export function QuestionBankView({
   useEffect(() => {
     void load();
   }, [load]);
+
+  const loadBankDetail = useCallback(async (bankId: string) => {
+    setLoadingItems(true);
+    try {
+      const res = await api<{ questions?: BankQuestionItem[] }>(`/question-banks/${bankId}`);
+      setBankQuestions(Array.isArray(res?.questions) ? res.questions : []);
+    } catch {
+      setBankQuestions([]);
+    } finally {
+      setLoadingItems(false);
+    }
+  }, []);
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
@@ -105,13 +158,61 @@ export function QuestionBankView({
       setNotice("Bank soal baru berhasil dibuat.");
       await load();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Gagal membuat bank soal",
-      );
+      setError(err instanceof Error ? err.message : "Gagal membuat bank soal");
     } finally {
       setSaving(false);
     }
   }
+
+  function openEditModal(row: QuestionBankRow) {
+    setEditBank(row);
+    setEditTitle(row.title || row.topic || "");
+    setEditDifficulty(row.difficulty || row.level || "medium");
+  }
+
+  async function handleEdit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editBank || !editTitle.trim()) return;
+    setUpdating(true);
+    setError("");
+    setNotice("");
+    try {
+      await api(`/question-banks/${editBank.id}`, {
+        method: "PUT",
+        body: JSON.stringify({
+          title: editTitle.trim(),
+          difficulty: editDifficulty,
+        }),
+      });
+      setEditBank(null);
+      setNotice("Bank soal berhasil diperbarui.");
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal memperbarui bank soal");
+    } finally {
+      setUpdating(false);
+    }
+  }
+
+  const handleDelete = useCallback(
+    async (row: QuestionBankRow) => {
+      const label = row.title || row.topic || "bank soal ini";
+      if (!window.confirm(`Hapus "${label}" beserta seluruh butir soal di dalamnya?`)) return;
+      setDeletingId(row.id);
+      setError("");
+      setNotice("");
+      try {
+        await api(`/question-banks/${row.id}`, { method: "DELETE" });
+        setNotice(`Bank soal "${label}" berhasil dihapus.`);
+        await load();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Gagal menghapus bank soal");
+      } finally {
+        setDeletingId("");
+      }
+    },
+    [load],
+  );
 
   async function handleAddQuestions(e: React.FormEvent) {
     e.preventDefault();
@@ -148,12 +249,10 @@ export function QuestionBankView({
         setQuestionText("");
         setNotice("Butir soal berhasil ditambahkan ke bank soal.");
       }
-      setTargetBank(null);
+      await loadBankDetail(targetBank.id);
       await load();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Gagal menambah butir soal",
-      );
+      setError(err instanceof Error ? err.message : "Gagal menambah butir soal");
     } finally {
       setImportingItems(false);
     }
@@ -162,7 +261,7 @@ export function QuestionBankView({
   const totalQuestions = useMemo(
     () =>
       rows.reduce(
-        (acc, r) => acc + Number(r.question_count ?? r.total ?? 0),
+        (acc, r) => acc + Number(r.questions_count ?? r.question_count ?? r.total ?? 0),
         0,
       ),
     [rows],
@@ -176,9 +275,7 @@ export function QuestionBankView({
         render: (r) => (
           <div>
             <p className="font-semibold text-ink">{r.title || r.topic || "-"}</p>
-            <p className="text-xs text-muted">
-              {r.subject_name || r.subject || "Umum"}
-            </p>
+            <p className="text-xs text-muted">{r.subject_name || r.subject || "Umum"}</p>
           </div>
         ),
       },
@@ -195,7 +292,7 @@ export function QuestionBankView({
         header: "Jumlah Soal",
         render: (r) => (
           <span className="font-semibold text-ink">
-            {Number(r.question_count ?? r.total ?? 0)} soal
+            {Number(r.questions_count ?? r.question_count ?? r.total ?? 0)} soal
           </span>
         ),
       },
@@ -205,9 +302,7 @@ export function QuestionBankView({
         key: "author",
         header: "Penyusun",
         render: (r) => (
-          <span className="text-xs text-muted">
-            {r.author_name || r.author || "-"}
-          </span>
+          <span className="text-xs text-muted">{r.author_name || r.author || "-"}</span>
         ),
       });
     }
@@ -215,21 +310,36 @@ export function QuestionBankView({
       key: "actions",
       header: "Aksi",
       render: (r) => (
-        <Button
-          variant="secondary"
-          onClick={() => {
-            setTargetBank(r);
-            setImportMode("single");
-            setQuestionText("");
-          }}
-        >
-          <Icon icon="solar:document-add-bold-duotone" width={16} height={16} />
-          Tambah / Impor Soal
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setTargetBank(r);
+              setImportMode("single");
+              setQuestionText("");
+              void loadBankDetail(r.id);
+            }}
+          >
+            <Icon icon="solar:document-add-bold-duotone" width={16} height={16} />
+            Kelola Soal
+          </Button>
+          <Button variant="ghost" onClick={() => openEditModal(r)}>
+            <Icon icon="solar:pen-bold-duotone" width={16} height={16} />
+            Edit
+          </Button>
+          <Button
+            variant="danger"
+            disabled={deletingId === r.id}
+            onClick={() => void handleDelete(r)}
+          >
+            <Icon icon="solar:trash-bin-trash-bold-duotone" width={16} height={16} />
+            {deletingId === r.id ? "Menghapus..." : "Hapus"}
+          </Button>
+        </div>
       ),
     });
     return base;
-  }, [showAuthor]);
+  }, [showAuthor, deletingId, handleDelete, loadBankDetail]);
 
   return (
     <div className="space-y-6">
@@ -292,6 +402,7 @@ export function QuestionBankView({
         emptyDescription="Klik Buat Bank Soal untuk menyiapkan koleksi soal ujian atau latihan."
       />
 
+      {/* Modal Buat Bank Soal */}
       <Modal
         open={openCreate}
         onClose={() => !saving && setOpenCreate(false)}
@@ -313,7 +424,7 @@ export function QuestionBankView({
             <select
               value={difficulty}
               onChange={(e) => setDifficulty(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm"
+              className="mt-1 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-[#126AC8]"
             >
               <option value="easy">Mudah</option>
               <option value="medium">Sedang</option>
@@ -336,6 +447,51 @@ export function QuestionBankView({
         </form>
       </Modal>
 
+      {/* Modal Edit Bank Soal */}
+      <Modal
+        open={Boolean(editBank)}
+        onClose={() => !updating && setEditBank(null)}
+        title="Edit Bank Soal"
+      >
+        <form onSubmit={(e) => void handleEdit(e)} className="grid gap-4">
+          <label className="block text-sm font-medium text-ink">
+            Judul Bank Soal
+            <input
+              required
+              value={editTitle}
+              onChange={(e) => setEditTitle(e.target.value)}
+              className="mt-1 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm"
+            />
+          </label>
+          <label className="block text-sm font-medium text-ink">
+            Tingkat Kesulitan
+            <select
+              value={editDifficulty}
+              onChange={(e) => setEditDifficulty(e.target.value)}
+              className="mt-1 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-[#126AC8]"
+            >
+              <option value="easy">Mudah</option>
+              <option value="medium">Sedang</option>
+              <option value="hard">Sulit</option>
+            </select>
+          </label>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={updating}
+              onClick={() => setEditBank(null)}
+            >
+              Batal
+            </Button>
+            <Button type="submit" disabled={updating}>
+              {updating ? "Menyimpan..." : "Simpan Perubahan"}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Modal Kelola & Lihat Daftar Soal */}
       <Modal
         open={Boolean(targetBank)}
         onClose={() => !importingItems && setTargetBank(null)}
@@ -346,101 +502,136 @@ export function QuestionBankView({
         }
         maxWidthClass="max-w-2xl"
       >
-        <form onSubmit={(e) => void handleAddQuestions(e)} className="space-y-4">
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => setImportMode("single")}
-              className={`rounded-xl px-3.5 py-2 text-xs font-semibold ${
-                importMode === "single"
-                  ? "bg-ink text-white"
-                  : "bg-foam text-ink"
-              }`}
-            >
-              Tambah 1 Butir Soal
-            </button>
-            <button
-              type="button"
-              onClick={() => setImportMode("bulk")}
-              className={`rounded-xl px-3.5 py-2 text-xs font-semibold ${
-                importMode === "bulk"
-                  ? "bg-ink text-white"
-                  : "bg-foam text-ink"
-              }`}
-            >
-              Impor Massal (JSON)
-            </button>
-          </div>
+        <div className="space-y-5">
+          <form onSubmit={(e) => void handleAddQuestions(e)} className="space-y-4">
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setImportMode("single")}
+                className={`rounded-xl px-3.5 py-2 text-xs font-semibold ${
+                  importMode === "single" ? "bg-ink text-[#0F2942]" : "bg-foam text-ink"
+                }`}
+              >
+                Tambah 1 Butir Soal
+              </button>
+              <button
+                type="button"
+                onClick={() => setImportMode("bulk")}
+                className={`rounded-xl px-3.5 py-2 text-xs font-semibold ${
+                  importMode === "bulk" ? "bg-ink text-[#0F2942]" : "bg-foam text-ink"
+                }`}
+              >
+                Impor Massal (JSON)
+              </button>
+            </div>
 
-          {importMode === "single" ? (
-            <div className="grid gap-3">
+            {importMode === "single" ? (
+              <div className="grid gap-3">
+                <label className="block text-sm font-medium text-ink">
+                  Pertanyaan / Teks Soal
+                  <textarea
+                    required
+                    rows={3}
+                    value={questionText}
+                    onChange={(e) => setQuestionText(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-line p-3 text-sm"
+                  />
+                </label>
+                <label className="block text-sm font-medium text-ink">
+                  Pilihan Jawaban (pisahkan dengan koma)
+                  <input
+                    value={optionsRaw}
+                    onChange={(e) => setOptionsRaw(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm"
+                  />
+                </label>
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="block text-sm font-medium text-ink">
+                    Kunci Jawaban
+                    <input
+                      required
+                      value={correctAnswer}
+                      onChange={(e) => setCorrectAnswer(e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm"
+                    />
+                  </label>
+                  <label className="block text-sm font-medium text-ink">
+                    Bobot Poin
+                    <input
+                      type="number"
+                      min={1}
+                      value={points}
+                      onChange={(e) => setPoints(e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm"
+                    />
+                  </label>
+                </div>
+              </div>
+            ) : (
               <label className="block text-sm font-medium text-ink">
-                Pertanyaan / Teks Soal
+                Array Butir Soal (JSON)
                 <textarea
                   required
-                  rows={3}
-                  value={questionText}
-                  onChange={(e) => setQuestionText(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-line p-3 text-sm"
+                  rows={7}
+                  value={bulkJson}
+                  onChange={(e) => setBulkJson(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-line p-3 font-mono text-xs"
                 />
               </label>
-              <label className="block text-sm font-medium text-ink">
-                Pilihan Jawaban (pisahkan dengan koma)
-                <input
-                  value={optionsRaw}
-                  onChange={(e) => setOptionsRaw(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm"
-                />
-              </label>
-              <div className="grid grid-cols-2 gap-3">
-                <label className="block text-sm font-medium text-ink">
-                  Kunci Jawaban
-                  <input
-                    required
-                    value={correctAnswer}
-                    onChange={(e) => setCorrectAnswer(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm"
-                  />
-                </label>
-                <label className="block text-sm font-medium text-ink">
-                  Bobot Poin
-                  <input
-                    type="number"
-                    min={1}
-                    value={points}
-                    onChange={(e) => setPoints(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm"
-                  />
-                </label>
-              </div>
-            </div>
-          ) : (
-            <label className="block text-sm font-medium text-ink">
-              Array Butir Soal (JSON)
-              <textarea
-                required
-                rows={8}
-                value={bulkJson}
-                onChange={(e) => setBulkJson(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-line p-3 font-mono text-xs"
-              />
-            </label>
-          )}
+            )}
 
-          <div className="flex justify-end gap-2 pt-2">
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={importingItems}
-              onClick={() => setTargetBank(null)}
-            >
-              Batal
-            </Button>
-            <Button type="submit" disabled={importingItems}>
-              {importingItems ? "Menyimpan..." : "Simpan Soal"}
-            </Button>
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={importingItems}
+                onClick={() => setTargetBank(null)}
+              >
+                Tutup
+              </Button>
+              <Button type="submit" disabled={importingItems}>
+                {importingItems ? "Menyimpan..." : "Simpan Soal"}
+              </Button>
+            </div>
+          </form>
+
+          <div className="border-t border-line pt-4">
+            <p className="mb-2 text-sm font-semibold text-ink">
+              Daftar Soal Tersimpan ({bankQuestions.length})
+            </p>
+            {loadingItems ? (
+              <p className="text-xs text-muted">Memuat daftar soal...</p>
+            ) : bankQuestions.length === 0 ? (
+              <p className="rounded-xl bg-foam p-3 text-xs text-muted">
+                Belum ada butir soal di paket ini.
+              </p>
+            ) : (
+              <div className="max-h-60 space-y-2 overflow-y-auto pr-1">
+                {bankQuestions.map((q, idx) => {
+                  const opts = parseOptions(q.options);
+                  return (
+                    <div key={q.id} className="rounded-xl border border-line bg-foam/50 p-3 text-xs">
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="font-semibold text-ink">
+                          {idx + 1}. {q.question_text}
+                        </p>
+                        <Badge tone="sea">{q.points ?? 5} poin</Badge>
+                      </div>
+                      {opts.length > 0 ? (
+                        <p className="mt-1 text-muted">Opsi: {opts.join(" | ")}</p>
+                      ) : null}
+                      {q.correct_answer ? (
+                        <p className="mt-1 font-medium text-success">
+                          Kunci: {q.correct_answer}
+                        </p>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
-        </form>
+        </div>
       </Modal>
     </div>
   );

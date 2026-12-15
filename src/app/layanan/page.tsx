@@ -70,7 +70,7 @@ export default function LayananPage() {
             href={WA_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-ink transition hover:bg-accent-deep hover:text-white"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-white transition hover:bg-accent-deep"
           >
             <Icon icon="solar:chat-round-dots-bold" width={18} height={18} />
             Hubungi via WhatsApp

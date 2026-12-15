@@ -435,7 +435,7 @@ export function MultiSchoolManager() {
               <select
                 value={form.level}
                 onChange={(e) => setForm({ ...form, level: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm"
+                className="mt-1 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-[#126AC8]"
               >
                 <option value="SD">SD</option>
                 <option value="SMP">SMP</option>
@@ -512,7 +512,7 @@ export function MultiSchoolManager() {
               <select
                 value={form.level}
                 onChange={(e) => setForm({ ...form, level: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm"
+                className="mt-1 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-[#126AC8]"
               >
                 <option value="SD">SD</option>
                 <option value="SMP">SMP</option>
@@ -525,7 +525,7 @@ export function MultiSchoolManager() {
               <select
                 value={form.status}
                 onChange={(e) => setForm({ ...form, status: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm"
+                className="mt-1 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-[#126AC8]"
               >
                 <option value="aktif">Aktif</option>
                 <option value="nonaktif">Nonaktif</option>

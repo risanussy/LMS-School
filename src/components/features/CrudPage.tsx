@@ -361,7 +361,7 @@ export function CrudPage<T extends CrudRow>({
                       setFilterValues((prev) => ({ ...prev, [fl.name]: val }));
                       setPage(1);
                     }}
-                    className="rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink focus:border-sea focus:outline-none"
+                    className="rounded-xl border border-line bg-white px-3 py-2 text-sm text-[#126AC8] focus:border-sea focus:outline-none"
                   >
                     <option value="">Semua {fl.label}</option>
                     {opts.map((opt) => (
@@ -444,7 +444,7 @@ export function CrudPage<T extends CrudRow>({
                     name={field.name}
                     required={field.required}
                     defaultValue={defaultVal}
-                    className="mt-1.5 block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-normal text-ink focus:border-sea focus:outline-none focus:ring-2 focus:ring-sea/15"
+                    className="mt-1.5 block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-normal text-[#126AC8] focus:border-sea focus:outline-none focus:ring-2 focus:ring-sea/15"
                   >
                     <option value="">
                       Pilih {field.label.toLowerCase()}
@@ -462,7 +462,7 @@ export function CrudPage<T extends CrudRow>({
                     defaultValue={defaultVal}
                     placeholder={field.placeholder}
                     rows={4}
-                    className="mt-1.5 block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-normal text-ink placeholder:text-muted/60 focus:border-sea focus:outline-none focus:ring-2 focus:ring-sea/15"
+                    className="mt-1.5 block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-normal text-[#126AC8] placeholder:text-muted/60 focus:border-sea focus:outline-none focus:ring-2 focus:ring-sea/15"
                   />
                 ) : (
                   <input
@@ -471,7 +471,7 @@ export function CrudPage<T extends CrudRow>({
                     required={field.required}
                     defaultValue={defaultVal}
                     placeholder={field.placeholder}
-                    className="mt-1.5 block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-normal text-ink placeholder:text-muted/60 focus:border-sea focus:outline-none focus:ring-2 focus:ring-sea/15"
+                    className="mt-1.5 block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-normal text-[#126AC8] placeholder:text-muted/60 focus:border-sea focus:outline-none focus:ring-2 focus:ring-sea/15"
                   />
                 )}
               </label>

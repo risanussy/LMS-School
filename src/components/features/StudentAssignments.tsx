@@ -178,7 +178,7 @@ export function StudentAssignments() {
                       name="file_url"
                       type="url"
                       placeholder="https://drive.google.com/..."
-                      className="mt-1 block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-normal text-ink focus:border-sea focus:outline-none"
+                      className="mt-1 block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-normal text-[#126AC8] focus:border-sea focus:outline-none"
                     />
                   </label>
                   <label className="block text-xs font-semibold text-ink">
@@ -187,7 +187,7 @@ export function StudentAssignments() {
                       name="notes"
                       rows={2}
                       placeholder="Catatan tambahan untuk guru (opsional)"
-                      className="mt-1 block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-normal text-ink focus:border-sea focus:outline-none"
+                      className="mt-1 block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-normal text-[#126AC8] focus:border-sea focus:outline-none"
                     />
                   </label>
                   <div className="flex justify-end">

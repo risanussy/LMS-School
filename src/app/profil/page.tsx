@@ -96,7 +96,7 @@ export default async function ProfilPage() {
       <section className="border-y border-line bg-foam/60">
         <div className="mx-auto grid max-w-6xl gap-6 px-4 py-16 md:px-6 lg:grid-cols-2">
           <article className="rounded-3xl border border-line bg-surface p-7 shadow-[var(--shadow)]">
-            <div className="mb-4 inline-flex rounded-2xl bg-ink p-3 text-accent">
+            <div className="mb-4 inline-flex rounded-2xl bg-foam p-3 text-sea">
               <Icon icon="solar:eye-bold-duotone" width={24} height={24} />
             </div>
             <h2 className="font-display text-2xl font-semibold">Visi</h2>
@@ -106,7 +106,7 @@ export default async function ProfilPage() {
             </p>
           </article>
           <article className="rounded-3xl border border-line bg-surface p-7 shadow-[var(--shadow)]">
-            <div className="mb-4 inline-flex rounded-2xl bg-ink p-3 text-accent">
+            <div className="mb-4 inline-flex rounded-2xl bg-foam p-3 text-sea">
               <Icon icon="solar:flag-bold-duotone" width={24} height={24} />
             </div>
             <h2 className="font-display text-2xl font-semibold">Misi</h2>
@@ -128,7 +128,7 @@ export default async function ProfilPage() {
         <ol className="mt-8 space-y-0 border-l-2 border-sand pl-6">
           {sejarah.map((s) => (
             <li key={s.year} className="relative pb-8 last:pb-0">
-              <span className="absolute -left-[33px] top-1 h-3.5 w-3.5 rounded-full border-2 border-mist bg-accent" />
+              <span className="absolute -left-[33px] top-1 h-3.5 w-3.5 rounded-full border-2 border-mist bg-accent text-white" />
               <p className="font-display text-xl font-semibold text-sea">{s.year}</p>
               <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted md:text-base">{s.text}</p>
             </li>

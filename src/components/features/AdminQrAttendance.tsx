@@ -265,7 +265,7 @@ export function AdminQrAttendance() {
             </span>
           </div>
 
-          <div className="rounded-2xl border border-line bg-white p-4 shadow-2xs">
+          <div className="rounded-2xl border border-line bg-white p-4 shadow-2xs text-[#126AC8]">
             <MockQr seed={tokenSeed(session?.token)} className="h-44 w-44" />
           </div>
 
@@ -285,7 +285,7 @@ export function AdminQrAttendance() {
                     setCopied(true);
                     window.setTimeout(() => setCopied(false), 2000);
                   }}
-                  className="shrink-0 rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-sea shadow-2xs hover:bg-mist"
+                  className="shrink-0 rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-sea shadow-2xs hover:bg-mist text-[#126AC8]"
                 >
                   {copied ? "Tersalin" : "Salin"}
                 </button>

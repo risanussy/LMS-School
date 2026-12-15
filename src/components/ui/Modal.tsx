@@ -40,7 +40,7 @@ export function Modal({
       onClick={onClose}
     >
       <div
-        className={`relative max-h-[90vh] w-full ${maxWidthClass} overflow-y-auto rounded-2xl border border-line bg-white p-6 shadow-2xl`}
+        className={`relative max-h-[90vh] w-full ${maxWidthClass} overflow-y-auto rounded-2xl border border-line bg-white p-6 shadow-2xl text-[#126AC8]`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-5 flex items-start justify-between gap-4 border-b border-line/70 pb-4">

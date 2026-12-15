@@ -8,7 +8,7 @@ export function SiteFooter() {
         <div className="flex items-center gap-3">
           <img src="/ion%20edu.png" alt="ION EDU" className="h-9 w-9 shrink-0 object-contain" />
           <div>
-            <p className="font-display font-semibold"><img src="/ion%20edu.png" alt="ION EDU" className="h-9 w-9 object-contain" /><span>ION EDU</span></p>
+            <p className="font-display font-semibold"><span>ION EDU</span></p>
             <p className="text-xs text-[#0F2942]/55">LMS Sekolah · didukung ION EDU</p>
           </div>
         </div>

@@ -90,7 +90,7 @@ export function RolePicker() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="nama@aksara.sch.id"
-            className="mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-3 text-sm font-normal text-ink placeholder:text-muted/60 focus:border-sea focus:outline-none focus:ring-2 focus:ring-sea/15"
+            className="mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-3 text-sm font-normal text-[#126AC8] placeholder:text-muted/60 focus:border-sea focus:outline-none focus:ring-2 focus:ring-sea/15"
           />
         </label>
 
@@ -105,7 +105,7 @@ export function RolePicker() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Masukkan kata sandi"
-              className="w-full rounded-xl border border-line bg-white py-3 pr-11 pl-3.5 text-sm font-normal text-ink placeholder:text-muted/60 focus:border-sea focus:outline-none focus:ring-2 focus:ring-sea/15"
+              className="w-full rounded-xl border border-line bg-white py-3 pr-11 pl-3.5 text-sm font-normal text-[#126AC8] placeholder:text-muted/60 focus:border-sea focus:outline-none focus:ring-2 focus:ring-sea/15"
             />
             <button
               type="button"
@@ -175,7 +175,7 @@ export function RolePicker() {
                   setPassword("password123");
                   void loginWith(acc.email, "password123");
                 }}
-                className="flex items-center gap-2.5 rounded-xl border border-line bg-white px-3 py-2.5 text-left transition hover:border-sea/40 hover:bg-foam/60 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex items-center gap-2.5 rounded-xl border border-line bg-white px-3 py-2.5 text-left transition hover:border-sea/40 hover:bg-foam/60 disabled:cursor-not-allowed disabled:opacity-50 text-[#126AC8]"
               >
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sea/10 text-sea">
                   <Icon icon={acc.icon} width={18} height={18} />

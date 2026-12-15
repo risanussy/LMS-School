@@ -188,7 +188,7 @@ export function AdminReportsManager() {
         <div className="flex items-center gap-3">
           <div className="h-2 w-32 overflow-hidden rounded-full bg-foam">
             <div
-              className="h-full rounded-full bg-sea"
+              className="h-full rounded-full bg-sea text-white"
               style={{ width: `${Math.min(100, Math.max(0, row.percent))}%` }}
             />
           </div>
@@ -323,7 +323,7 @@ export function AdminReportsManager() {
             onClick={() => setActiveTab(tab.id as ReportTab)}
             className={`rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
               activeTab === tab.id
-                ? "bg-ink text-white"
+                ? "bg-ink text-[#0F2942]"
                 : "bg-foam text-ink hover:bg-sand"
             }`}
           >

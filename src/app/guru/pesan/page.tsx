@@ -174,7 +174,7 @@ export default function GuruPesanPage() {
                         <div key={c.id} className={`flex ${isGuru ? "justify-end" : "justify-start"}`}>
                           <div
                             className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm ${
-                              isGuru ? "bg-sea text-white" : "bg-foam text-ink"
+                              isGuru ? "bg-sea text-[#0F2942]" : "bg-foam text-[#0F2942]"
                             }`}
                           >
                             <p>{c.body}</p>

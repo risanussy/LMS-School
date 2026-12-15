@@ -23,6 +23,7 @@ type ReportCardData = {
   id?: string;
   student_id?: string;
   student_name?: string;
+  class_name?: string;
   semester?: string;
   average_score?: number;
   letter_grade?: string;
@@ -31,7 +32,13 @@ type ReportCardData = {
   items?: ReportSubjectItem[];
 };
 
-export function ReportCardView(_props?: { title?: string; description?: string; studentName?: string }) {
+export function ReportCardView(_props?: {
+  title?: string;
+  description?: string;
+  studentName?: string;
+}) {
+  const [cards, setCards] = useState<ReportCardData[]>([]);
+  const [selectedIdx, setSelectedIdx] = useState(0);
   const [report, setReport] = useState<ReportCardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [downloading, setDownloading] = useState(false);
@@ -41,11 +48,31 @@ export function ReportCardView(_props?: { title?: string; description?: string; 
     setLoading(true);
     setError("");
     try {
-      const res = await api<ReportCardData | ReportCardData[]>("/report-cards");
-      const current = Array.isArray(res) ? (res[0] ?? null) : res;
-      if (current?.id) {
+      const res = await api<
+        { report_cards?: ReportCardData[] } | ReportCardData[] | ReportCardData
+      >("/report-cards");
+
+      let list: ReportCardData[] = [];
+      if (Array.isArray(res)) {
+        list = res;
+      } else if (res && typeof res === "object" && "report_cards" in res) {
+        list = Array.isArray(res.report_cards) ? res.report_cards : [];
+      } else if (res && typeof res === "object") {
+        list = [res];
+      }
+
+      setCards(list);
+      const current = list[selectedIdx] ?? list[0] ?? null;
+      const targetId = current?.id || current?.student_id;
+
+      if (current && targetId) {
         try {
-          const detail = await api<ReportCardData>(`/report-cards/${current.id}`);
+          const semQuery = current.semester
+            ? `?semester=${encodeURIComponent(current.semester)}`
+            : "";
+          const detail = await api<ReportCardData>(
+            `/report-cards/${targetId}${semQuery}`,
+          );
           setReport({ ...current, ...detail });
         } catch {
           setReport(current);
@@ -58,22 +85,32 @@ export function ReportCardView(_props?: { title?: string; description?: string; 
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [selectedIdx]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
+  const reportTargetId = report?.id || report?.student_id;
+
   async function handleDownloadPdf() {
-    if (!report?.id) return;
+    if (!reportTargetId) return;
     setDownloading(true);
     setError("");
     try {
       const token =
-        typeof window !== "undefined" ? localStorage.getItem("aksara_token") : null;
-      const resp = await fetch(`${API_URL}/report-cards/${report.id}/pdf`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
+        typeof window !== "undefined"
+          ? localStorage.getItem("aksara_token")
+          : null;
+      const semQuery = report?.semester
+        ? `?semester=${encodeURIComponent(report.semester)}`
+        : "";
+      const resp = await fetch(
+        `${API_URL}/report-cards/${reportTargetId}/pdf${semQuery}`,
+        {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        },
+      );
       if (!resp.ok) {
         throw new Error("Gagal mengunduh rapor");
       }
@@ -81,7 +118,7 @@ export function ReportCardView(_props?: { title?: string; description?: string; 
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `rapor-${report.semester || "semester"}.html`;
+      a.download = `rapor-${(report?.semester || "semester").toLowerCase()}.html`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -141,7 +178,7 @@ export function ReportCardView(_props?: { title?: string; description?: string; 
         title="Rapor Akademik"
         description={
           report?.semester
-            ? `Rekapitulasi nilai semester ${report.semester}`
+            ? `Rekapitulasi nilai semester ${report.semester}${report.class_name ? ` · Kelas ${report.class_name}` : ""}`
             : "Tinjau capaian nilai tugas, ujian, rata-rata, dan peringkat kelas Anda."
         }
         actions={[
@@ -151,7 +188,7 @@ export function ReportCardView(_props?: { title?: string; description?: string; 
             variant: "secondary",
             onClick: () => void load(),
           },
-          ...(report?.id
+          ...(reportTargetId
             ? [
                 {
                   label: downloading ? "Mengunduh..." : "Unduh Rapor",
@@ -164,12 +201,35 @@ export function ReportCardView(_props?: { title?: string; description?: string; 
         ]}
       />
 
+      {cards.length > 1 ? (
+        <div className="flex flex-wrap gap-2">
+          {cards.map((c, idx) => (
+            <button
+              key={`${c.student_id || idx}-${c.semester || idx}`}
+              type="button"
+              onClick={() => setSelectedIdx(idx)}
+              className={`rounded-xl px-4 py-2 text-xs font-semibold transition ${
+                selectedIdx === idx
+                  ? "bg-ink text-[#0F2942]"
+                  : "bg-foam text-ink hover:bg-sand"
+              }`}
+            >
+              Semester {c.semester || idx + 1}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
       {error ? (
         <div
           role="alert"
           className="flex items-center gap-2 rounded-xl border border-danger/25 bg-danger/10 p-4 text-sm font-medium text-danger"
         >
-          <Icon icon="solar:danger-triangle-bold-duotone" width={18} height={18} />
+          <Icon
+            icon="solar:danger-triangle-bold-duotone"
+            width={18}
+            height={18}
+          />
           <span>{error}</span>
         </div>
       ) : null}
@@ -202,7 +262,7 @@ export function ReportCardView(_props?: { title?: string; description?: string; 
       {!loading && items.length === 0 ? (
         <EmptyHint
           title="Rincian nilai rapor belum tersedia"
-          description="Nilai mata pelajaran akan tampil setelah rekap nilai semester diproses."
+          description="Nilai mata pelajaran akan tampil setelah guru menginput dan menyimpan nilai di menu Nilai."
         />
       ) : (
         <DataTable<ReportSubjectItem>
@@ -213,7 +273,7 @@ export function ReportCardView(_props?: { title?: string; description?: string; 
         />
       )}
 
-      {report?.id ? (
+      {reportTargetId ? (
         <div className="flex justify-end">
           <Button
             disabled={downloading}

@@ -369,7 +369,7 @@ export function StudentExams() {
                 {activeExam.questions.map((q, idx) => (
                   <div
                     key={q.id}
-                    className="rounded-2xl border border-line bg-white p-4 shadow-2xs"
+                    className="rounded-2xl border border-line bg-white p-4 shadow-2xs text-[#126AC8]"
                   >
                     <div className="mb-3 flex items-start justify-between gap-3">
                       <p className="text-sm font-semibold text-ink">
@@ -390,8 +390,8 @@ export function StudentExams() {
                               key={`${q.id}-${optIdx}`}
                               className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm transition ${
                                 checked
-                                  ? "border-sea bg-sea/10 font-medium text-ink"
-                                  : "border-line bg-white text-ink hover:bg-foam/60"
+                                  ? "border-sea bg-sea/10 font-medium text-[#126AC8]"
+                                  : "border-line bg-white text-[#126AC8] hover:bg-foam/60"
                               }`}
                             >
                               <input

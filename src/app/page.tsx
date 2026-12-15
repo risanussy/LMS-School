@@ -119,7 +119,7 @@ export default function HomePage() {
               rumah orang tua.
             </p>
             <div className="animate-rise delay-3 mt-8 flex flex-wrap gap-3">
-              <Button href="/login" variant="accent" className="px-5 py-3 bg-white">
+              <Button href="/login" variant="accent" className="px-5 py-3 bg-white text-[#126AC8]">
                 Masuk ke Demo
                 <Icon icon="solar:arrow-right-linear" width={18} height={18} />
               </Button>
@@ -322,7 +322,7 @@ export default function HomePage() {
             {solusi.map((item) => (
                 <article
                   key={item.title}
-                  className="rounded-3xl border border-[#126AC8]/15 bg-[#F7FAFE] p-6 transition hover:border-[#126AC8]/35 hover:bg-white hover:shadow-[var(--shadow)]"
+                  className="rounded-3xl border border-[#126AC8]/15 bg-[#F7FAFE] p-6 transition hover:border-[#126AC8]/35 hover:bg-white hover:shadow-[var(--shadow)] text-[#126AC8]"
                 >
                   <div className="mb-4 inline-flex rounded-2xl bg-[#EAF3FC] p-3 text-[#126AC8]">
                     <Icon icon={item.icon} width={26} height={26} />

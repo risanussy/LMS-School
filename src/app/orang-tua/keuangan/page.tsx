@@ -173,7 +173,7 @@ export default function ParentFinancePage() {
                   selected ? "bg-foam ring-2 ring-sea" : "bg-foam/50 hover:bg-foam"
                 }`}
               >
-                <div className={`rounded-xl p-2 ${selected ? "bg-sea text-white" : "bg-surface text-sea"}`}>
+                <div className={`rounded-xl p-2 ${selected ? "bg-sea text-[#0F2942]" : "bg-surface text-sea"}`}>
                   <Icon icon={m.icon} width={20} height={20} />
                 </div>
                 <div className="min-w-0 flex-1">

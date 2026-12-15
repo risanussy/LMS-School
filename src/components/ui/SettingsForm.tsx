@@ -29,7 +29,7 @@ export function SettingsForm({ roleLabel }: { roleLabel: string }) {
       ];
 
   return (
-    <section className="max-w-2xl rounded-xl bg-white p-6">
+    <section className="max-w-2xl rounded-xl bg-white p-6 text-[#126AC8]">
       <h1 className="text-xl font-semibold">Pengaturan {roleLabel}</h1>
       {!isAdmin && (
         <p className="mt-2 text-xs text-muted">
@@ -74,7 +74,7 @@ export function SettingsForm({ roleLabel }: { roleLabel: string }) {
               />
             </label>
           ))}
-          <button disabled={busy} className="rounded bg-ink p-3 text-white">
+          <button disabled={busy} className="rounded bg-foam p-3 text-sea">
             {busy ? "Menyimpan…" : "Simpan perubahan"}
           </button>
         </form>

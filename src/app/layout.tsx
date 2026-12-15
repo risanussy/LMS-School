@@ -22,8 +22,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="id" className={`${display.variable} ${body.variable} h-full`}>
-      <body className="min-h-full antialiased">{children}</body>
+    <html suppressHydrationWarning lang="id" className={`${display.variable} ${body.variable} h-full`}>
+      <body suppressHydrationWarning className="min-h-full antialiased">{children}</body>
     </html>
   );
 }

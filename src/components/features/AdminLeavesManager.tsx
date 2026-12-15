@@ -262,7 +262,7 @@ export function AdminLeavesManager() {
             onClick={() => setFilter(tab.id)}
             className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
               filter === tab.id
-                ? "bg-ink text-white"
+                ? "bg-ink text-[#0F2942]"
                 : "bg-foam text-ink hover:bg-sand"
             }`}
           >

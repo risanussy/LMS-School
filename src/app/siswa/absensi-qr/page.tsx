@@ -175,7 +175,7 @@ export default function SiswaAbsensiQrPage() {
                 value={tokenInput}
                 onChange={(e) => setTokenInput(e.target.value)}
                 placeholder="Contoh: QR-2026-XXXX"
-                className="mt-1.5 block w-full rounded-xl border border-line bg-white px-3.5 py-3 font-mono text-sm text-ink focus:border-sea focus:outline-none"
+                className="mt-1.5 block w-full rounded-xl border border-line bg-white px-3.5 py-3 font-mono text-sm text-[#126AC8] focus:border-sea focus:outline-none"
               />
             </label>
 

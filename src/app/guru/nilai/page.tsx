@@ -10,6 +10,7 @@ import { api, fetchChoices } from "@/lib/api";
 
 type StudentItem = {
   id: string;
+  student_id?: string;
   nis?: string;
   full_name?: string;
   name?: string;
@@ -42,6 +43,7 @@ function gradeLetter(raw: string) {
 export default function GuruNilaiPage() {
   const [students, setStudents] = useState<StudentItem[]>([]);
   const [subjects, setSubjects] = useState<SubjectItem[]>([]);
+  const [allGrades, setAllGrades] = useState<GradeItem[]>([]);
   const [existingGrades, setExistingGrades] = useState<Record<string, GradeItem>>({});
   const [subjectId, setSubjectId] = useState("");
   const [semester, setSemester] = useState("Ganjil");
@@ -62,32 +64,43 @@ export default function GuruNilaiPage() {
         fetchChoices<SubjectItem>("/subjects").catch(() => []),
         fetchChoices<GradeItem>("/grades").catch(() => []),
       ]);
-      setStudents(stuList);
+      setStudents(
+        stuList.map((s) => ({
+          ...s,
+          id: s.student_id || s.id,
+        })),
+      );
       setSubjects(subList);
-      if (subList[0]?.id && !subjectId) {
-        setSubjectId(subList[0].id);
-      }
-
-      const mapByStudent: Record<string, GradeItem> = {};
-      const nextScores: Record<string, string> = {};
-      for (const g of gradeList) {
-        if (g.student_id) {
-          mapByStudent[g.student_id] = g;
-          if (g.final_score !== undefined && g.final_score !== null) {
-            nextScores[g.student_id] = String(g.final_score);
-          }
-        }
-      }
-      setExistingGrades(mapByStudent);
-      setScores((prev) => ({ ...nextScores, ...prev }));
+      setAllGrades(gradeList);
+      setSubjectId((prev) => prev || subList[0]?.id || "");
     } finally {
       setLoading(false);
     }
-  }, [subjectId]);
+  }, []);
 
   useEffect(() => {
     void loadData();
   }, [loadData]);
+
+  useEffect(() => {
+    const mapByStudent: Record<string, GradeItem> = {};
+    const nextScores: Record<string, string> = {};
+    const semTarget = semester.trim().toLowerCase() || "ganjil";
+
+    for (const g of allGrades) {
+      if (!g.student_id) continue;
+      if (subjectId && g.subject_id && g.subject_id !== subjectId) continue;
+      const gSem = (g.semester || "Ganjil").trim().toLowerCase();
+      if (gSem !== semTarget) continue;
+
+      mapByStudent[g.student_id] = g;
+      if (g.final_score !== undefined && g.final_score !== null) {
+        nextScores[g.student_id] = String(g.final_score);
+      }
+    }
+    setExistingGrades(mapByStudent);
+    setScores(nextScores);
+  }, [allGrades, subjectId, semester]);
 
   async function handleSave() {
     setSaving(true);
@@ -157,7 +170,7 @@ export default function GuruNilaiPage() {
     <div>
       <PageHeader
         title="Nilai"
-        description="Input nilai massal atau lakukan koreksi individual nilai siswa per mata pelajaran."
+        description="Input nilai harian massal atau lakukan koreksi individual nilai siswa per mata pelajaran."
         actions={[
           {
             label: saving ? "Menyimpan..." : "Simpan Nilai",
