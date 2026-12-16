@@ -34,7 +34,7 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden items-center gap-3 lg:flex !text-[#126AC8] hover:!text-[#0A3D75]">
           <Button href="/login" variant="primary">
             Masuk
           </Button>
