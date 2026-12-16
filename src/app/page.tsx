@@ -118,12 +118,12 @@ export default function HomePage() {
               Satu platform untuk mengelola pembelajaran, kehadiran, ujian, dan keuangan sekolah — dari ruang admin hingga
               rumah orang tua.
             </p>
-            <div className="animate-rise delay-3 mt-8 flex flex-wrap gap-3 !text-[#126AC8]">
-              <Button href="/login" variant="accent" className="px-5 py-3 bg-white !text-[#126AC8] hover:!bg-[#EAF3FD] hover:!text-[#126AC8]">
+            <div className="animate-rise delay-3 mt-8 flex flex-wrap gap-3 !text-[#126AC8] hover:!bg-[#EAF3FD] hover:!text-[#0E56A3]">
+              <Button href="/login" variant="accent" className="px-5 py-3 bg-white !text-[#126AC8] hover:!bg-[#EAF3FD] hover:!text-[#0E56A3]">
                 Masuk ke Demo
                 <Icon icon="solar:arrow-right-linear" width={18} height={18} />
               </Button>
-              <Button href="#fitur" variant="ghost" className="border border-white/20 px-5 py-3 text-white hover:bg-white !text-white hover:!bg-[#EAF3FD] hover:!text-white/10">
+              <Button href="#fitur" variant="ghost" className="border border-white/20 px-5 py-3 text-white hover:!bg-white/15 !text-white hover:!bg-white/15 hover:!text-white/10">
                 Lihat fitur
               </Button>
             </div>
