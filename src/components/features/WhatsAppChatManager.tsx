@@ -96,6 +96,7 @@ export function WhatsAppChatManager({
   const [newFirstMessage, setNewFirstMessage] = useState("");
   const [creatingChat, setCreatingChat] = useState(false);
 
+  const messagesContainerRef = useRef<HTMLDivElement | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
   const myUserId = me?.id || me?.user_id || "";
@@ -120,43 +121,29 @@ export function WhatsAppChatManager({
         : (threadRes.threads ?? []);
       setThreads(list);
 
-      // Muat daftar kontak untuk modal "+ Chat Baru"
+      // Muat seluruh daftar kontak sekolah (guru / orang tua) untuk modal "+ Chat Baru"
       try {
-        if (roleMode === "parent") {
-          const tRes = await api<{
-            teachers?: Array<{ id?: string; user_id?: string; full_name?: string; name?: string; subject_name?: string }>;
-            items?: Array<{ id?: string; user_id?: string; full_name?: string; name?: string; subject_name?: string }>;
-          }>("/teachers?limit=200");
-          const rawTeachers = Array.isArray(tRes)
-            ? tRes
-            : (tRes.teachers ?? tRes.items ?? []);
-          setContacts(
-            rawTeachers
-              .map((t) => ({
-                id: String(t.user_id || t.id || ""),
-                name: t.full_name || t.name || "Guru",
-                subtitle: t.subject_name || "Guru",
-              }))
-              .filter((c) => Boolean(c.id)),
-          );
-        } else {
-          const pRes = await api<{
-            parents?: Array<{ id?: string; user_id?: string; full_name?: string; name?: string }>;
-            items?: Array<{ id?: string; user_id?: string; full_name?: string; name?: string }>;
-          }>("/parents?limit=200");
-          const rawParents = Array.isArray(pRes)
-            ? pRes
-            : (pRes.parents ?? pRes.items ?? []);
-          setContacts(
-            rawParents
-              .map((p) => ({
-                id: String(p.user_id || p.id || ""),
-                name: p.full_name || p.name || "Orang Tua",
-                subtitle: "Orang Tua / Wali",
-              }))
-              .filter((c) => Boolean(c.id)),
-          );
-        }
+        const cRes = await api<{
+          contacts?: Array<{ id?: string; user_id?: string; full_name?: string; name?: string; subtitle?: string }>;
+          items?: Array<{ id?: string; user_id?: string; full_name?: string; name?: string; subtitle?: string }>;
+        }>("/message-contacts");
+        const rawContacts = Array.isArray(cRes)
+          ? cRes
+          : (cRes.contacts ?? cRes.items ?? []);
+        setContacts(
+          rawContacts
+            .map((item) => ({
+              id: String(item.user_id || item.id || ""),
+              name:
+                item.full_name ||
+                item.name ||
+                (roleMode === "parent" ? "Guru" : "Orang Tua"),
+              subtitle:
+                item.subtitle ||
+                (roleMode === "parent" ? "Guru" : "Orang Tua / Wali"),
+            }))
+            .filter((c) => Boolean(c.id)),
+        );
       } catch {
         // Fallback jika endpoint daftar kontak terbatas: tetap gunakan kontak dari threads
       }
@@ -272,7 +259,10 @@ export function WhatsAppChatManager({
 
   // Gulir otomatis ke pesan paling bawah setiap kali chat dibuka atau pesan baru dikirim
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    const el = messagesContainerRef.current;
+    if (el) {
+      el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    }
   }, [messages]);
 
   async function handleSendReply(e?: React.FormEvent) {
@@ -409,7 +399,7 @@ export function WhatsAppChatManager({
       {/* Layout 2 Kolom ala WhatsApp */}
       <div className="grid h-[640px] grid-cols-1 overflow-hidden rounded-2xl border border-line bg-surface shadow-xs md:grid-cols-[320px_1fr]">
         {/* Panel Kiri: Daftar Kontak */}
-        <div className="flex flex-col border-b border-line bg-surface md:border-r md:border-b-0">
+        <div className="flex min-h-0 flex-col overflow-hidden border-b border-line bg-surface md:border-r md:border-b-0">
           <div className="border-b border-line p-3.5">
             <div className="relative">
               <Icon
@@ -432,7 +422,7 @@ export function WhatsAppChatManager({
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto divide-y divide-line/60">
+          <div className="min-h-0 flex-1 overflow-y-auto divide-y divide-line/60">
             {loadingThreads ? (
               <div className="space-y-2 p-3">
                 {[1, 2, 3].map((n) => (
@@ -502,11 +492,11 @@ export function WhatsAppChatManager({
         </div>
 
         {/* Panel Kanan: Ruang Chat Berkelanjutan */}
-        <div className="flex flex-col bg-[#F5F8FC]">
+        <div className="flex min-h-0 flex-col overflow-hidden bg-[#F5F8FC]">
           {activeConversation ? (
             <>
               {/* Header Lawan Bicara */}
-              <div className="flex items-center justify-between border-b border-line bg-surface px-5 py-3.5">
+              <div className="flex shrink-0 items-center justify-between border-b border-line bg-surface px-5 py-3.5">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#126AC8] text-sm font-bold text-white">
                     {activeConversation.contactName.charAt(0).toUpperCase()}
@@ -535,7 +525,7 @@ export function WhatsAppChatManager({
               </div>
 
               {/* Area Bubble Pesan Kronologis */}
-              <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
+              <div ref={messagesContainerRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 py-4">
                 {loadingMessages && messages.length === 0 ? (
                   <p className="py-10 text-center text-xs text-muted">
                     Memuat riwayat percakapan...
@@ -607,7 +597,7 @@ export function WhatsAppChatManager({
               {/* Input Ketik Pesan Berkelanjutan (Enter untuk kirim) */}
               <form
                 onSubmit={(e) => void handleSendReply(e)}
-                className="flex items-end gap-2.5 border-t border-line bg-surface p-3.5"
+                className="flex shrink-0 items-end gap-2.5 border-t border-line bg-surface p-3.5"
               >
                 <textarea
                   rows={1}

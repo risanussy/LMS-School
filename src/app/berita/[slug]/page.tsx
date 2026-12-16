@@ -84,10 +84,7 @@ function resolveCoverUrl(raw?: string): string {
   const val = (raw || "").trim();
   if (!val) return "/images/kegiatan-kelas.jpg";
   if (/^(https?:|data:|blob:)/i.test(val)) return val;
-  const backendOrigin = /^https?:\/\//i.test(API_URL)
-    ? new URL(API_URL).origin
-    : "http://localhost:8080";
-  return `${backendOrigin}${val.startsWith("/") ? val : `/${val}`}`;
+  return val.startsWith("/") ? val : `/${val}`;
 }
 
 async function fetchNewsDetail(slug: string): Promise<NewsDetail | null> {
