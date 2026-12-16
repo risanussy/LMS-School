@@ -42,7 +42,7 @@ export function LandingNav() {
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
-          <Button href="/login" variant="ghost" className="text-[#0F2942] hover:bg-white/10">
+          <Button href="/login" variant="ghost" className="text-[#0F2942] hover:!bg-[#EAF3FD] hover:!bg-[#EAF3FD] hover:!text-[#0A3D75]">
             Masuk
           </Button>
           <Button href="/login" variant="accent">
