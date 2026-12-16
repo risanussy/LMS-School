@@ -19,7 +19,7 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="bg-white border-b border-[#126AC8]/12 text-[#0F2942] sticky top-0 z-50 border-b border-line bg-surface/90 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-[#126AC8]/12 bg-white/95 text-[#0F2942] backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:px-6">
         <Link href="/" className="flex items-center gap-3 text-ink">
           <img src="/ion%20edu.png" alt="ION EDU" className="h-9 w-9 shrink-0 object-contain" />
@@ -28,14 +28,18 @@ export function SiteHeader() {
 
         <nav className="hidden items-center gap-6 text-sm text-muted lg:flex">
           {links.map((l) => (
-            <Link key={l.href} href={l.href} className="transition hover:text-ink">
+            <Link key={l.href} href={l.href} className="transition hover:text-[#126AC8]">
               {l.label}
             </Link>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 lg:flex !text-[#126AC8] hover:!text-[#0A3D75]">
-          <Button href="/login" variant="primary" className="!text-[#126AC8] hover:!bg-[#EAF3FD] hover:!text-[#0A3D75] !text-[#126AC8] hover:!bg-[#EAF3FD] hover:!text-[#0A3D75]">
+        <div className="hidden items-center gap-3 lg:flex">
+          <Button
+            href="/login"
+            variant="ghost"
+            className="!text-[#126AC8] hover:!bg-[#EAF3FD] hover:!text-[#0A3D75]"
+          >
             Masuk
           </Button>
         </div>
@@ -59,12 +63,12 @@ export function SiteHeader() {
                 key={l.href}
                 href={l.href}
                 onClick={() => setOpen(false)}
-                className="rounded-xl px-3 py-2.5 text-white hover:bg-[#126AC8] hover:text-white"
+                className="rounded-xl px-3 py-2.5 text-[#0F2942] hover:bg-[#EAF3FD] hover:text-[#126AC8]"
               >
                 {l.label}
               </Link>
             ))}
-            <Button href="/login" variant="primary" className="mt-2 w-full">
+            <Button href="/login" variant="primary" className="mt-2 w-full !text-white">
               Masuk
             </Button>
           </div>
