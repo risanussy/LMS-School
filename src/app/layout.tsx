@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fraunces, Manrope } from "next/font/google";
 import "./globals.css";
 
@@ -18,6 +18,10 @@ export const metadata: Metadata = {
   title: "ION EDU — LMS Sekolah",
   description:
     "Platform pembelajaran sekolah untuk admin, guru, siswa, dan orang tua. Kelola kelas, ujian, absensi, dan keuangan dalam satu tempat.",
+};
+
+export const viewport: Viewport = {
+  width: 700,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
