@@ -22,11 +22,19 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   width: 700,
+  initialScale: 0.56,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html suppressHydrationWarning lang="id" className={`${display.variable} ${body.variable} h-full`}>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){var w=window.screen.width||window.innerWidth;var m=document.querySelector('meta[name="viewport"]');if(!m){m=document.createElement('meta');m.name='viewport';document.head.appendChild(m);}if(w>0&&w<768){var s=Math.max(0.45,Math.min(1,+(w/700).toFixed(3)));m.setAttribute('content','width=700, initial-scale='+s);}else{m.setAttribute('content','width=device-width, initial-scale=1');}})();`,
+          }}
+        />
+      </head>
       <body suppressHydrationWarning className="min-h-full antialiased">{children}</body>
     </html>
   );
