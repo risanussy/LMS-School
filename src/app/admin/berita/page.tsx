@@ -332,7 +332,7 @@ export default function AdminBeritaPage() {
           <button
             type="button"
             onClick={() => setPreviewRow(r)}
-            className="rounded-lg border border-line bg-surface px-2.5 py-1 text-xs font-medium text-white hover:bg-[#126AC8] hover:text-white"
+            className="rounded-lg border border-line bg-surface px-2.5 py-1 text-xs font-medium !text-[#126AC8] hover:bg-[#126AC8] hover:!text-[#126AC8] hover:!bg-[#126AC8] hover:!text-white"
           >
             Lihat
           </button>
