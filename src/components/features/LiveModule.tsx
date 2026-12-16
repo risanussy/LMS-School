@@ -205,16 +205,29 @@ function Render({ value }: { value: Value }) {
     );
   }
 
-  if (typeof value === "string" && /^https?:\/\//.test(value)) {
+  if (typeof value === "string" && /^(https?:\/\/|\/uploads\/)/.test(value.trim())) {
+    const cleanUrl = value.trim();
+    const fileName = decodeURIComponent(cleanUrl.split("/").pop() || "berkas");
     return (
-      <a
-        className="font-medium text-sea underline underline-offset-2 hover:text-sea-bright"
-        href={value}
-        target="_blank"
-        rel="noreferrer"
-      >
-        Buka berkas
-      </a>
+      <div className="flex flex-wrap items-center gap-2">
+        <a
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#126AC8] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#0E56A3]"
+          href={cleanUrl}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <Icon icon="solar:eye-bold-duotone" width={15} height={15} />
+          Buka Berkas
+        </a>
+        <a
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#126AC8]/25 bg-[#EAF3FD] px-3 py-1.5 text-xs font-semibold text-[#126AC8] transition hover:bg-[#126AC8] hover:text-white"
+          href={cleanUrl}
+          download={fileName}
+        >
+          <Icon icon="solar:download-minimalistic-bold-duotone" width={15} height={15} />
+          Unduh
+        </a>
+      </div>
     );
   }
 
