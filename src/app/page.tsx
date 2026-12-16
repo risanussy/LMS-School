@@ -104,39 +104,39 @@ const roles = [
 export default function HomePage() {
   return (
     <div className="bg-mist text-[#0F2942]">
-      <section className="relative min-h-[100svh] overflow-hidden bg-gradient-to-br from-[#0A4F99] via-[#126AC8] to-[#2580E8] text-white text-white">
+            <section className="relative overflow-hidden bg-gradient-to-br from-[#0A4F99] via-[#126AC8] to-[#2580E8] text-white lg:min-h-[88svh]">
         <div className="pointer-events-none mesh absolute inset-0 opacity-40" />
         <LandingNav />
 
-        <div className="relative z-20 mx-auto grid min-h-[100svh] max-w-7xl items-center gap-10 px-4 pb-16 pt-28 md:grid-cols-2 md:gap-12 md:px-6 md:pb-10 md:pt-24">
-          <div className="max-w-xl">
-            <p className="animate-rise text-sm uppercase tracking-[0.28em] text-[#FFFFFF]">LMS Sekolah</p>
-            <h1 className="animate-rise delay-1 mt-4 font-display text-5xl font-semibold leading-[1.05] tracking-tight md:text-7xl">
+        <div className="relative z-20 mx-auto grid max-w-7xl items-center gap-8 px-6 pb-14 pt-28 md:grid-cols-2 md:gap-12 md:pb-16 md:pt-32 lg:min-h-[88svh]">
+          <div className="max-w-2xl">
+            <p className="animate-rise text-base font-semibold uppercase tracking-[0.24em] text-white/90 md:text-sm">LMS Sekolah</p>
+            <h1 className="animate-rise delay-1 mt-3 font-display text-6xl font-bold leading-[1.05] tracking-tight md:text-7xl">
               ION EDU
             </h1>
-            <p className="animate-rise delay-2 mt-5 text-base leading-relaxed text-white/75 md:text-lg">
+            <p className="animate-rise delay-2 mt-5 text-xl leading-relaxed text-white/85 md:text-lg">
               Satu platform untuk mengelola pembelajaran, kehadiran, ujian, dan keuangan sekolah — dari ruang admin hingga
               rumah orang tua.
             </p>
-            <div className="animate-rise delay-3 mt-8 flex flex-wrap gap-3">
-              <Button href="/login" variant="accent" className="px-5 py-3 bg-white !text-[#126AC8] hover:!bg-[#EAF3FD] hover:!text-[#0A3D75]">
+            <div className="animate-rise delay-3 mt-8 flex flex-wrap gap-3.5">
+              <Button href="/login" variant="accent" className="h-12 px-6 text-base bg-white !text-[#126AC8] hover:!bg-[#EAF3FD] hover:!text-[#0A3D75] md:h-11 md:px-5 md:text-sm">
                 Masuk ke Demo
-                <Icon icon="solar:arrow-right-linear" width={18} height={18} />
+                <Icon icon="solar:arrow-right-linear" width={20} height={20} />
               </Button>
-              <Button href="#fitur" variant="ghost" className="border border-white/25 px-5 py-3 !text-white hover:!bg-white/15 hover:!text-white">
+              <Button href="#fitur" variant="ghost" className="h-12 border border-white/30 px-6 text-base !text-white hover:!bg-white/15 hover:!text-white md:h-11 md:px-5 md:text-sm">
                 Lihat fitur
               </Button>
             </div>
           </div>
 
-          <div className="animate-rise delay-2 justify-self-center md:justify-self-end">
+          <div className="animate-rise delay-2 w-full justify-self-center md:justify-self-end">
             <Image
               src="/images/hero-casual.jpg"
               alt="Tiga pelajar berpakaian santai di halaman sekolah"
               width={1024}
               height={682}
               priority
-              className="h-auto w-full max-w-[520px] rounded-[2rem] object-cover shadow-[0_28px_60px_rgba(0,0,0,0.35)] ring-1 ring-white/15 md:max-w-[560px] lg:max-w-[620px]"
+              className="aspect-[16/10] w-full rounded-[1.75rem] object-cover shadow-[0_28px_60px_rgba(0,0,0,0.35)] ring-1 ring-white/20 md:aspect-auto md:max-w-[580px] lg:max-w-[620px]"
             />
           </div>
         </div>
@@ -145,7 +145,7 @@ export default function HomePage() {
       <section id="fitur" className="mx-auto max-w-6xl px-4 py-20 md:px-6">
         <div className="max-w-2xl">
           <p className="text-sm uppercase tracking-[0.2em] text-[#126AC8]">Fitur inti</p>
-          <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight md:text-4xl">
+          <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight md:text-4xl">
             Dirancang untuk operasional sekolah sehari-hari
           </h2>
         </div>
@@ -156,7 +156,7 @@ export default function HomePage() {
                 <Icon icon={item.icon} width={26} height={26} />
               </div>
               <h3 className="font-display text-xl font-semibold">{item.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">{item.desc}</p>
+              <p className="mt-2.5 text-base leading-relaxed text-muted md:text-sm">{item.desc}</p>
             </article>
           ))}
         </div>
@@ -166,10 +166,10 @@ export default function HomePage() {
         <div className="mx-auto max-w-6xl px-4 py-20 md:px-6">
           <div className="max-w-2xl">
             <p className="text-sm uppercase tracking-[0.2em] text-[#126AC8]">Kegiatan sekolah</p>
-            <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight md:text-4xl">
+            <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight md:text-4xl">
               Ruang belajar yang hidup di luar layar
             </h2>
-            <p className="mt-3 text-sm text-white/65 md:text-base">
+            <p className="mt-3 text-base text-[#5A7188]">
               Dokumentasi kegiatan harian siswa — dari kelas, olahraga, hingga pentas budaya.
             </p>
           </div>
@@ -201,7 +201,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-6xl px-4 py-20 md:px-6">
           <div className="max-w-2xl">
             <p className="text-sm uppercase tracking-[0.2em] text-[#126AC8]">Prestasi siswa</p>
-            <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight md:text-4xl">
+            <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight md:text-4xl">
               Apresiasi capaian yang membanggakan
             </h2>
             <p className="mt-3 text-sm text-muted md:text-base">
@@ -234,8 +234,8 @@ export default function HomePage() {
       <section id="peran" className="border-y border-line bg-foam/60">
         <div className="mx-auto max-w-6xl px-4 py-20 md:px-6">
           <div className="max-w-2xl">
-            <p className="text-sm uppercase tracking-[0.2em] text-white">Peran pengguna</p>
-            <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight md:text-4xl">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#126AC8]">Peran pengguna</p>
+            <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight md:text-4xl">
               Masuk sesuai peran, langsung ke dashboard yang relevan
             </h2>
           </div>
@@ -261,7 +261,7 @@ export default function HomePage() {
         <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
           <div>
             <p className="text-sm uppercase tracking-[0.2em] text-[#126AC8]">Siap dikembangkan</p>
-            <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight md:text-4xl">
+            <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight md:text-4xl">
               Frontend Next.js sekarang. Backend Gin menyusul.
             </h2>
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted md:text-base">
@@ -302,7 +302,7 @@ export default function HomePage() {
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div className="max-w-2xl">
               <p className="text-sm uppercase tracking-[0.2em] text-[#126AC8]">Solusi ION EDU</p>
-              <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight md:text-4xl">
+              <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight md:text-4xl">
                 Lebih lengkap dengan ekosistem ION EDU
               </h2>
               <p className="mt-3 text-sm text-dark/65 md:text-base">
