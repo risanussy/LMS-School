@@ -92,7 +92,7 @@ export default function LayananPage() {
         </div>
       </section>
 
-      <section className="bg-ink text-white">
+      <section className="bg-[#126AC8] text-white shadow-xs">
         <div className="mx-auto max-w-6xl px-4 py-16 md:px-6">
           <p className="text-sm uppercase tracking-[0.2em] text-accent">Support SLA</p>
           <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight">Waktu respons yang jelas</h2>
@@ -137,7 +137,7 @@ export default function LayananPage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 pb-20 md:px-6">
-        <div className="grid items-center gap-6 rounded-[2rem] bg-ink p-8 text-white md:grid-cols-[1.4fr_1fr] md:p-12">
+        <div className="grid items-center gap-6 rounded-[2rem] bg-[#126AC8] text-white shadow-xs p-8 text-white md:grid-cols-[1.4fr_1fr] md:p-12">
           <div>
             <h2 className="font-display text-3xl font-semibold tracking-tight">Siap berangkat bersama ION EDU?</h2>
             <p className="mt-3 text-sm text-white/70 md:text-base">

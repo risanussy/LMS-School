@@ -113,7 +113,7 @@ export function RolePicker() {
                 showPassword ? "Sembunyikan kata sandi" : "Lihat kata sandi"
               }
               onClick={() => setShowPassword((prev) => !prev)}
-              className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-lg p-1.5 text-muted transition hover:bg-foam hover:text-ink"
+              className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-lg p-1.5 text-muted transition hover:bg-[#126AC8] hover:text-white hover:text-white"
             >
               <Icon
                 icon={
@@ -139,7 +139,7 @@ export function RolePicker() {
 
         <button
           disabled={busy}
-          className="rounded-xl bg-ink px-4 py-3 text-sm font-semibold text-white transition hover:bg-ink-soft disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-xl bg-[#126AC8] text-white shadow-xs px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#0E56A3] hover:text-white-soft disabled:cursor-not-allowed disabled:opacity-50"
         >
           {busy ? "Memproses…" : "Masuk"}
         </button>
@@ -175,7 +175,7 @@ export function RolePicker() {
                   setPassword("password123");
                   void loginWith(acc.email, "password123");
                 }}
-                className="flex items-center gap-2.5 rounded-xl border border-line bg-white px-3 py-2.5 text-left transition hover:border-sea/40 hover:bg-foam/60 disabled:cursor-not-allowed disabled:opacity-50 text-[#126AC8]"
+                className="flex items-center gap-2.5 rounded-xl border border-line bg-white px-3 py-2.5 text-left transition hover:border-sea/40 hover:bg-[#126AC8] hover:text-white/60 disabled:cursor-not-allowed disabled:opacity-50 text-[#126AC8]"
               >
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sea/10 text-sea">
                   <Icon icon={acc.icon} width={18} height={18} />

@@ -435,7 +435,7 @@ export default function AdminPengumumanPage() {
       {/* Modal Buat / Edit Pengumuman */}
       {formOpen ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#126AC8] text-white shadow-xs/40 p-4 backdrop-blur-xs"
           onClick={() => !saving && setFormOpen(false)}
         >
           <form
@@ -450,7 +450,7 @@ export default function AdminPengumumanPage() {
               <button
                 type="button"
                 onClick={() => setFormOpen(false)}
-                className="rounded-lg p-1 text-muted hover:bg-foam"
+                className="rounded-lg p-1 text-muted hover:bg-[#126AC8] hover:text-white"
               >
                 <Icon icon="solar:close-circle-bold-duotone" width={22} height={22} />
               </button>
@@ -493,7 +493,7 @@ export default function AdminPengumumanPage() {
                   className={`flex items-start gap-2.5 rounded-xl border p-3 text-left transition ${
                     displayMode === "inbox"
                       ? "border-sea bg-sea/10 text-ink ring-1 ring-sea"
-                      : "border-line bg-surface text-muted hover:bg-foam"
+                      : "border-line bg-surface text-muted hover:bg-[#126AC8] hover:text-white"
                   }`}
                 >
                   <Icon
@@ -516,7 +516,7 @@ export default function AdminPengumumanPage() {
                   className={`flex items-start gap-2.5 rounded-xl border p-3 text-left transition ${
                     displayMode === "popup"
                       ? "border-accent bg-accent/15 text-ink ring-1 ring-accent"
-                      : "border-line bg-surface text-muted hover:bg-foam"
+                      : "border-line bg-surface text-muted hover:bg-[#126AC8] hover:text-white"
                   }`}
                 >
                   <Icon
@@ -631,7 +631,7 @@ export default function AdminPengumumanPage() {
       {/* Modal Pratinjau Detail Pengumuman */}
       {previewRow ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#126AC8] text-white shadow-xs/50 p-4 backdrop-blur-xs"
           onClick={() => setPreviewRow(null)}
         >
           <div
@@ -654,7 +654,7 @@ export default function AdminPengumumanPage() {
               <button
                 type="button"
                 onClick={() => setPreviewRow(null)}
-                className="rounded-lg p-1 text-muted hover:bg-foam"
+                className="rounded-lg p-1 text-muted hover:bg-[#126AC8] hover:text-white"
               >
                 <Icon icon="solar:close-circle-bold-duotone" width={22} height={22} />
               </button>

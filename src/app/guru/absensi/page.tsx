@@ -12,7 +12,7 @@ type Status = "Hadir" | "Izin" | "Sakit" | "Alpa";
 const options: { value: Status; active: string }[] = [
   { value: "Hadir", active: "bg-success text-white" },
   { value: "Izin", active: "bg-accent text-ink" },
-  { value: "Sakit", active: "bg-sea text-white" },
+  { value: "Sakit", active: "bg-[#126AC8] hover:bg-[#0E56A3] text-white" },
   { value: "Alpa", active: "bg-danger text-white" },
 ];
 
@@ -220,7 +220,7 @@ export default function GuruAbsensiPage() {
                         aria-pressed={selected}
                         onClick={() => setMarks((prev) => ({ ...prev, [row.id]: opt.value }))}
                         className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
-                          selected ? opt.active : "bg-foam text-muted hover:bg-sand hover:text-ink"
+                          selected ? opt.active : "bg-foam text-muted hover:bg-[#126AC8] hover:text-white hover:text-white"
                         }`}
                       >
                         {opt.value}

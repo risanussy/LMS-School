@@ -509,7 +509,7 @@ export function QuestionBankView({
                 type="button"
                 onClick={() => setImportMode("single")}
                 className={`rounded-xl px-3.5 py-2 text-xs font-semibold ${
-                  importMode === "single" ? "bg-ink text-[#0F2942]" : "bg-foam text-ink"
+                  importMode === "single" ? "bg-[#126AC8] text-white shadow-xs" : "bg-[#EAF3FD] text-[#126AC8] hover:bg-[#126AC8] hover:text-white"
                 }`}
               >
                 Tambah 1 Butir Soal
@@ -518,7 +518,7 @@ export function QuestionBankView({
                 type="button"
                 onClick={() => setImportMode("bulk")}
                 className={`rounded-xl px-3.5 py-2 text-xs font-semibold ${
-                  importMode === "bulk" ? "bg-ink text-[#0F2942]" : "bg-foam text-ink"
+                  importMode === "bulk" ? "bg-[#126AC8] text-white shadow-xs" : "bg-[#EAF3FD] text-[#126AC8] hover:bg-[#126AC8] hover:text-white"
                 }`}
               >
                 Impor Massal (JSON)

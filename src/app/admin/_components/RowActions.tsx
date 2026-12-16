@@ -31,7 +31,7 @@ export function RowActions({
           type="button"
           disabled={disabled}
           onClick={onView}
-          className={`${base} bg-foam text-sea hover:bg-sand`}
+          className={`${base} bg-foam text-sea hover:bg-[#126AC8] hover:text-white`}
         >
           <Icon icon="solar:eye-bold-duotone" width={14} height={14} />
           Lihat

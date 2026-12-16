@@ -491,7 +491,7 @@ export function CrudPage<T extends CrudRow>({
             <button
               type="submit"
               disabled={busy}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-ink-soft disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#126AC8] text-white shadow-xs px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0E56A3] hover:text-white-soft disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Icon icon="solar:diskette-bold-duotone" width={18} height={18} />
               {busy ? "Menyimpan..." : "Simpan"}

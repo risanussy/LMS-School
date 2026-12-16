@@ -58,7 +58,7 @@ export function ReportCardView(_props?: {
       } else if (res && typeof res === "object" && "report_cards" in res) {
         list = Array.isArray(res.report_cards) ? res.report_cards : [];
       } else if (res && typeof res === "object") {
-        list = [res];
+        list = [res as ReportCardData];
       }
 
       setCards(list);
@@ -210,8 +210,7 @@ export function ReportCardView(_props?: {
               onClick={() => setSelectedIdx(idx)}
               className={`rounded-xl px-4 py-2 text-xs font-semibold transition ${
                 selectedIdx === idx
-                  ? "bg-ink text-[#0F2942]"
-                  : "bg-foam text-ink hover:bg-sand"
+                  ? "bg-[#126AC8] text-white shadow-xs" : "bg-[#EAF3FD] text-[#126AC8] hover:bg-[#126AC8] hover:text-white"
               }`}
             >
               Semester {c.semester || idx + 1}

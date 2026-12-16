@@ -144,7 +144,7 @@ function Render({ value }: { value: Value }) {
                 {rows.map((r, i) => (
                   <tr
                     key={String(r.id ?? i)}
-                    className="transition-colors hover:bg-foam/45"
+                    className="transition-colors hover:bg-[#EAF3FD]/60/45"
                   >
                     {keys.map((k) => (
                       <td className="px-4 py-3 text-ink" key={k}>

@@ -652,7 +652,7 @@ export default function GuruUjianPage() {
               type="button"
               onClick={() => setImportSource("bank")}
               className={`rounded-xl px-3.5 py-2 text-xs font-semibold ${
-                importSource === "bank" ? "bg-ink text-[#0F2942]" : "bg-foam text-ink"
+                importSource === "bank" ? "bg-[#126AC8] text-white shadow-xs" : "bg-[#EAF3FD] text-[#126AC8] hover:bg-[#126AC8] hover:text-white"
               }`}
             >
               Dari Bank Soal
@@ -661,7 +661,7 @@ export default function GuruUjianPage() {
               type="button"
               onClick={() => setImportSource("json")}
               className={`rounded-xl px-3.5 py-2 text-xs font-semibold ${
-                importSource === "json" ? "bg-ink text-[#0F2942]" : "bg-foam text-ink"
+                importSource === "json" ? "bg-[#126AC8] text-white shadow-xs" : "bg-[#EAF3FD] text-[#126AC8] hover:bg-[#126AC8] hover:text-white"
               }`}
             >
               Input JSON Manual

@@ -391,7 +391,7 @@ export function StudentExams() {
                               className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm transition ${
                                 checked
                                   ? "border-sea bg-sea/10 font-medium text-[#126AC8]"
-                                  : "border-line bg-white text-[#126AC8] hover:bg-foam/60"
+                                  : "border-line bg-white text-[#126AC8] hover:bg-[#126AC8] hover:text-white/60"
                               }`}
                             >
                               <input

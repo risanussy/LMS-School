@@ -118,12 +118,12 @@ export default function HomePage() {
               Satu platform untuk mengelola pembelajaran, kehadiran, ujian, dan keuangan sekolah — dari ruang admin hingga
               rumah orang tua.
             </p>
-            <div className="animate-rise delay-3 mt-8 flex flex-wrap gap-3">
-              <Button href="/login" variant="accent" className="px-5 py-3 bg-white text-[#126AC8]">
+            <div className="animate-rise delay-3 mt-8 flex flex-wrap gap-3 !text-[#126AC8]">
+              <Button href="/login" variant="accent" className="px-5 py-3 bg-white !text-[#126AC8] hover:!bg-[#EAF3FD] hover:!text-[#126AC8]">
                 Masuk ke Demo
                 <Icon icon="solar:arrow-right-linear" width={18} height={18} />
               </Button>
-              <Button href="#fitur" variant="ghost" className="border border-white/20 px-5 py-3 text-white hover:bg-white/10">
+              <Button href="#fitur" variant="ghost" className="border border-white/20 px-5 py-3 text-white hover:bg-white !text-white hover:!bg-[#EAF3FD] hover:!text-white/10">
                 Lihat fitur
               </Button>
             </div>
@@ -151,7 +151,7 @@ export default function HomePage() {
         </div>
         <div className="mt-10 grid gap-6 md:grid-cols-2">
           {features.map((item) => (
-            <article key={item.title} className="rounded-3xl border border-line bg-surface p-6 shadow-[var(--shadow)]">
+            <article key={item.title} className="rounded-3xl border border-line bg-surface !text-[#126AC8] hover:!bg-[#EAF3FD] hover:!text-[#0E56A3] p-6 shadow-[var(--shadow)]">
               <div className="mb-4 inline-flex rounded-2xl bg-foam p-3 text-[#126AC8]">
                 <Icon icon={item.icon} width={26} height={26} />
               </div>
@@ -162,7 +162,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="kegiatan" className="border-t border-line bg-white text-[#0F2942] border border-[#126AC8]/15">
+      <section id="kegiatan" className="border-t border-line bg-white !text-[#126AC8] hover:!bg-[#EAF3FD] hover:!text-[#0E56A3] text-[#0F2942] border border-[#126AC8]/15">
         <div className="mx-auto max-w-6xl px-4 py-20 md:px-6">
           <div className="max-w-2xl">
             <p className="text-sm uppercase tracking-[0.2em] text-[#126AC8]">Kegiatan sekolah</p>
@@ -244,7 +244,7 @@ export default function HomePage() {
               <a
                 key={role.title}
                 href={role.href}
-                className="group rounded-3xl border border-line bg-surface p-5 transition hover:-translate-y-1 hover:border-sea/30 hover:shadow-[var(--shadow)]"
+                className="group rounded-3xl border border-line bg-surface !text-[#126AC8] hover:!bg-[#EAF3FD] hover:!text-[#0E56A3] p-5 transition hover:-translate-y-1 hover:border-sea/30 hover:shadow-[var(--shadow)]"
               >
                 <div className="mb-4 inline-flex rounded-2xl bg-[#126AC8] p-3 text-white transition group-hover:bg-[#126AC8] group-hover:text-white">
                   <Icon icon={role.icon} width={24} height={24} />
@@ -297,7 +297,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="solusi" className="border-t border-line bg-white text-[#0F2942] border border-[#126AC8]/15">
+      <section id="solusi" className="border-t border-line bg-white !text-[#126AC8] hover:!bg-[#EAF3FD] hover:!text-[#0E56A3] text-[#0F2942] border border-[#126AC8]/15">
         <div className="mx-auto max-w-6xl px-4 py-20 md:px-6">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div className="max-w-2xl">
@@ -322,7 +322,7 @@ export default function HomePage() {
             {solusi.map((item) => (
                 <article
                   key={item.title}
-                  className="rounded-3xl border border-[#126AC8]/15 bg-[#F7FAFE] p-6 transition hover:border-[#126AC8]/35 hover:bg-white hover:shadow-[var(--shadow)] text-[#126AC8]"
+                  className="rounded-3xl border border-[#126AC8]/15 bg-[#F7FAFE] p-6 transition hover:border-[#126AC8]/35 hover:bg-white !text-[#126AC8] hover:!bg-[#EAF3FD] hover:!text-[#0E56A3] hover:shadow-[var(--shadow)] text-[#126AC8]"
                 >
                   <div className="mb-4 inline-flex rounded-2xl bg-[#EAF3FC] p-3 text-[#126AC8]">
                     <Icon icon={item.icon} width={26} height={26} />
@@ -334,7 +334,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-      <footer className="border-t border-line bg-white text-[#0F2942]">
+      <footer className="border-t border-line bg-white !text-[#126AC8] hover:!bg-[#EAF3FD] hover:!text-[#0E56A3] text-[#0F2942]">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 md:flex-row md:items-center md:justify-between md:px-6">
           <div className="flex items-center gap-3">
             <img

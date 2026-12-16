@@ -399,8 +399,7 @@ export function AdminFinanceManager() {
               onClick={() => setStatusFilter(tab.id)}
               className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
                 statusFilter === tab.id
-                  ? "bg-ink text-[#0F2942]"
-                  : "bg-foam text-ink hover:bg-sand"
+                  ? "bg-[#126AC8] text-white shadow-xs" : "bg-[#EAF3FD] text-[#126AC8] hover:bg-[#126AC8] hover:text-white"
               }`}
             >
               {tab.label}
@@ -448,7 +447,7 @@ export function AdminFinanceManager() {
                 className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                   targetMode === m.id
                     ? "border-sea bg-sea/10 text-sea"
-                    : "border-line bg-white text-[#126AC8] hover:bg-foam"
+                    : "border-line bg-white text-[#126AC8] hover:bg-[#126AC8] hover:text-white"
                 }`}
               >
                 {m.label}

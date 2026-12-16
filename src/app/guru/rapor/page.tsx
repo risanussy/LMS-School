@@ -698,8 +698,7 @@ export default function GuruRaporPage() {
           onClick={() => setActiveTab("input")}
           className={`rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
             activeTab === "input"
-              ? "bg-ink text-[#0F2942]"
-              : "bg-foam text-ink hover:bg-sand"
+              ? "bg-[#126AC8] text-white shadow-xs" : "bg-[#EAF3FD] text-[#126AC8] hover:bg-[#126AC8] hover:text-white"
           }`}
         >
           Input Nilai Rapor
@@ -709,8 +708,7 @@ export default function GuruRaporPage() {
           onClick={() => setActiveTab("rekap")}
           className={`rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
             activeTab === "rekap"
-              ? "bg-ink text-[#0F2942]"
-              : "bg-foam text-ink hover:bg-sand"
+              ? "bg-[#126AC8] text-white shadow-xs" : "bg-[#EAF3FD] text-[#126AC8] hover:bg-[#126AC8] hover:text-white"
           }`}
         >
           Rekap & Cetak Rapor ({filteredReportCards.length})
@@ -952,7 +950,7 @@ export default function GuruRaporPage() {
       {/* Modal Detail Rapor Siswa */}
       {detailModal ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#126AC8] text-white shadow-xs/40 p-4 backdrop-blur-xs"
           onClick={() => setDetailModal(null)}
         >
           <div

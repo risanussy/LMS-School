@@ -299,7 +299,7 @@ export function RoleProfileView({ role }: { role: Role }) {
                   <button
                     type="button"
                     onClick={() => void handleCopyId(item.value)}
-                    className="shrink-0 rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] font-semibold text-sea hover:bg-foam"
+                    className="shrink-0 rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] font-semibold text-sea hover:bg-[#126AC8] hover:text-white"
                     title="Salin User ID"
                   >
                     {copied ? "Tersalin" : "Salin"}

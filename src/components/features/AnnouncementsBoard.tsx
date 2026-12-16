@@ -189,7 +189,7 @@ export function AnnouncementsBoard({
                       alt={item.title}
                       className="max-h-72 w-full object-contain transition duration-200 group-hover:scale-[1.02]"
                     />
-                    <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-lg bg-ink/75 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-xs">
+                    <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-lg bg-[#126AC8] text-white shadow-xs/75 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-xs">
                       <Icon icon="solar:maximize-square-bold-duotone" width={14} height={14} />
                       Perbesar
                     </span>
@@ -224,7 +224,7 @@ export function AnnouncementsBoard({
 
       {zoomItem && zoomItem.image_url ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#126AC8] text-white shadow-xs/70 p-4 backdrop-blur-xs"
           onClick={() => setZoomItem(null)}
         >
           <div
@@ -241,7 +241,7 @@ export function AnnouncementsBoard({
               <button
                 type="button"
                 onClick={() => setZoomItem(null)}
-                className="rounded-lg p-1 text-muted hover:bg-foam"
+                className="rounded-lg p-1 text-muted hover:bg-[#126AC8] hover:text-white"
               >
                 <Icon icon="solar:close-circle-bold-duotone" width={24} height={24} />
               </button>

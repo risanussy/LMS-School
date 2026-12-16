@@ -33,7 +33,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#126AC8] text-white shadow-xs/45 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-title"
@@ -56,7 +56,7 @@ export function Modal({
             type="button"
             aria-label="Tutup dialog"
             onClick={onClose}
-            className="rounded-xl p-1.5 text-muted transition hover:bg-foam hover:text-ink"
+            className="rounded-xl p-1.5 text-muted transition hover:bg-[#126AC8] hover:text-white hover:text-white"
           >
             <Icon icon="solar:close-circle-linear" width={22} height={22} />
           </button>

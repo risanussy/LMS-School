@@ -133,14 +133,14 @@ export default function PpdbPage() {
           {error ? <p className="mt-3 text-xs text-danger">{error}</p> : null}
         </form>
 
-        <div className="rounded-[2rem] bg-ink p-7 text-white">
+        <div className="rounded-[2rem] bg-[#126AC8] text-white shadow-xs p-7 text-white">
           <h2 className="font-display text-2xl font-semibold">Jadwal gelombang</h2>
           <ol className="mt-6 space-y-0 border-l-2 border-white/15 pl-6">
             {gelombang.map((g, i) => (
               <li key={g.name} className="relative pb-7 last:pb-0">
                 <span
                   className={`absolute -left-[33px] top-1 h-3.5 w-3.5 rounded-full border-2 border-ink ${
-                    i === 0 ? "bg-accent" : "bg-sea-bright"
+                    i === 0 ? "bg-accent" : "bg-[#126AC8] hover:bg-[#0E56A3]-bright text-white"
                   } text-white`}
                 />
                 <div className="flex flex-wrap items-center gap-2">

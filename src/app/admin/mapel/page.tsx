@@ -250,7 +250,7 @@ export default function AdminMapelPage() {
                                 type="button"
                                 disabled={isRowBusy}
                                 onClick={() => handleSaveEdit(sub.id)}
-                                className="rounded-lg bg-ink px-2.5 py-1 text-xs font-medium text-white hover:opacity-90 disabled:opacity-50"
+                                className="rounded-lg bg-[#126AC8] text-white shadow-xs px-2.5 py-1 text-xs font-medium text-white hover:opacity-90 disabled:opacity-50"
                               >
                                 {isRowBusy ? "Menyimpan..." : "Simpan"}
                               </button>

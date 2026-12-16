@@ -48,7 +48,8 @@ function calcDays(startRaw?: string, endRaw?: string): number {
 }
 
 export default function GuruCutiPage() {
-  const today = new Date().toISOString().slice(0, 10);
+  const [today, setToday] = useState("");
+  useEffect(() => { setToday(new Date().toISOString().slice(0, 10)); }, []);
 
   const [rows, setRows] = useState<LeaveRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -57,8 +58,10 @@ export default function GuruCutiPage() {
   const [statusFilter, setStatusFilter] = useState("all");
 
   const [leaveType, setLeaveType] = useState("cuti");
-  const [startDate, setStartDate] = useState(today);
-  const [endDate, setEndDate] = useState(today);
+  const [startDate, setStartDate] = useState("");
+  useEffect(() => { if (today) setStartDate((prev) => prev || today); }, [today]);
+  const [endDate, setEndDate] = useState("");
+  useEffect(() => { if (today) setEndDate((prev) => prev || today); }, [today]);
   const [reason, setReason] = useState("");
 
   const [feedback, setFeedback] = useState<{
@@ -354,8 +357,7 @@ export default function GuruCutiPage() {
             onClick={() => setStatusFilter(tab.id)}
             className={`rounded-xl px-4 py-2 text-xs font-semibold transition ${
               statusFilter === tab.id
-                ? "bg-ink text-[#0F2942]"
-                : "bg-foam text-ink hover:bg-sand"
+                ? "bg-[#126AC8] text-white shadow-xs" : "bg-[#EAF3FD] text-[#126AC8] hover:bg-[#126AC8] hover:text-white"
             }`}
           >
             {tab.label}

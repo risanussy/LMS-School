@@ -59,7 +59,7 @@ export function SiteHeader() {
                 key={l.href}
                 href={l.href}
                 onClick={() => setOpen(false)}
-                className="rounded-xl px-3 py-2.5 text-ink hover:bg-foam"
+                className="rounded-xl px-3 py-2.5 text-white hover:bg-[#126AC8] hover:text-white"
               >
                 {l.label}
               </Link>

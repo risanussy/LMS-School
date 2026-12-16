@@ -1,50 +1,68 @@
+"use client";
+
 import Link from "next/link";
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
 
-type Variant = "primary" | "secondary" | "ghost" | "accent" | "danger";
+type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "accent";
+type ButtonSize = "sm" | "md" | "lg";
 
-type Props = {
-  children: React.ReactNode;
-  href?: string;
-  type?: "button" | "submit";
-  variant?: Variant;
+type BaseProps = {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
   className?: string;
-  onClick?: () => void;
-  disabled?: boolean;
+  children?: ReactNode;
 };
 
-const variants: Record<Variant, string> = {
-  primary: "bg-[#126AC8] text-white hover:bg-[#0E55A1] shadow-xs",
-  secondary: "bg-foam text-ink hover:bg-sand",
-  ghost: "bg-transparent text-ink hover:bg-foam",
-  accent: "bg-accent text-white hover:bg-accent-deep shadow-xs",
-  danger: "bg-danger/10 text-danger hover:bg-danger/20",
+export type ButtonProps = BaseProps &
+  Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof BaseProps> &
+  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, keyof BaseProps> & {
+    href?: string;
+  };
+
+const VARIANT_CLASSES: Record<ButtonVariant, string> = {
+  primary:
+    "bg-[#126AC8] text-white border border-[#126AC8] shadow-xs hover:bg-[#0E56A3] hover:border-[#0E56A3] hover:text-white active:bg-[#0B4685] active:text-white focus:text-white focus-visible:text-white",
+  accent:
+    "bg-[#126AC8] text-white border border-[#126AC8] shadow-xs hover:bg-[#0E56A3] hover:border-[#0E56A3] hover:text-white active:bg-[#0B4685] active:text-white focus:text-white focus-visible:text-white",
+  secondary:
+    "bg-[#EAF3FD] text-[#126AC8] border border-[#126AC8]/20 hover:bg-[#126AC8] hover:text-white hover:border-[#126AC8] active:bg-[#0B4685] active:text-white focus-visible:text-white",
+  ghost:
+    "bg-transparent text-[#126AC8] border border-transparent hover:bg-[#126AC8] hover:text-white active:bg-[#0B4685] active:text-white focus-visible:text-white",
+  danger:
+    "bg-danger/10 text-danger border border-danger/20 hover:bg-danger hover:text-white active:bg-danger active:text-white focus-visible:text-white",
+};
+
+const SIZE_CLASSES: Record<ButtonSize, string> = {
+  sm: "h-9 px-3.5 text-xs gap-1.5",
+  md: "h-10 px-4 text-sm gap-2",
+  lg: "h-11 px-5 text-sm gap-2",
 };
 
 export function Button({
-  children,
+  variant = "primary",
+  size = "md",
+  className = "",
   href,
   type = "button",
-  variant = "primary",
-  className = "",
-  onClick,
-  disabled = false,
-}: Props) {
-  const hasLightBg = /\bbg-(?:white|surface|foam)(?![/\w-])/.test(className);
-  const baseVariant = hasLightBg
-    ? variants[variant].replace(/\btext-white\b/g, "text-[#126AC8]")
-    : variants[variant];
-  const classes = `inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${baseVariant} ${className}`;
+  children,
+  ...props
+}: ButtonProps) {
+  const classes = `inline-flex cursor-pointer items-center justify-center rounded-xl font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#126AC8] disabled:cursor-not-allowed disabled:opacity-50 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`;
 
   if (href) {
     return (
-      <Link href={href} className={classes}>
+      <Link href={href} className={classes} {...(props as AnchorHTMLAttributes<HTMLAnchorElement>)}>
         {children}
       </Link>
     );
   }
 
   return (
-    <button type={type} onClick={onClick} disabled={disabled} className={classes}>
+    <button
+      type={type}
+      className={classes}
+      {...(props as ButtonHTMLAttributes<HTMLButtonElement>)}
+    >
       {children}
     </button>
   );

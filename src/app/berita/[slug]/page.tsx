@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { SiteHeader } from "@/components/landing/SiteHeader";
 import { SiteFooter } from "@/components/landing/SiteFooter";
@@ -114,7 +115,7 @@ async function fetchNewsDetail(slug: string): Promise<NewsDetail | null> {
   return fallbackArticles.find((a) => a.slug === decoded) || null;
 }
 
-export default async function DetailBeritaPage({
+async function DetailBeritaPageContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -129,7 +130,7 @@ export default async function DetailBeritaPage({
       <main className="mx-auto max-w-4xl px-4 pb-24 pt-12 md:px-6">
         <Link
           href="/berita"
-          className="inline-flex items-center gap-2 rounded-xl bg-foam px-3.5 py-2 text-sm font-semibold text-sea transition hover:bg-sand"
+          className="inline-flex items-center gap-2 rounded-xl bg-foam px-3.5 py-2 text-sm font-semibold text-sea transition hover:bg-[#126AC8] hover:text-white"
         >
           <Icon icon="solar:arrow-left-linear" width={18} height={18} />
           Kembali ke Kabar & Berita
@@ -200,5 +201,25 @@ export default async function DetailBeritaPage({
 
       <SiteFooter />
     </div>
+  );
+}
+
+export default function DetailBeritaPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="bg-mist text-ink">
+          <div className="mx-auto max-w-4xl px-4 py-24">
+            <div className="h-96 animate-pulse rounded-[2rem] bg-surface" />
+          </div>
+        </div>
+      }
+    >
+      <DetailBeritaPageContent params={params} />
+    </Suspense>
   );
 }

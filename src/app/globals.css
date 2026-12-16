@@ -133,3 +133,18 @@ a {
 .delay-3 {
   animation-delay: 0.3s;
 }
+
+
+/* Button active/focus state lock */
+button:active,
+button:focus-visible,
+[role="button"]:active,
+[role="button"]:focus-visible {
+  color: inherit;
+}
+button.bg-\[\#126AC8\]:active,
+button.bg-\[\#126AC8\]:focus,
+button.bg-\[\#126AC8\]:focus-visible {
+  background-color: #0B4685 !important;
+  color: #ffffff !important;
+}

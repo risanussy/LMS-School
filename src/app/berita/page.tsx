@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteHeader } from "@/components/landing/SiteHeader";
@@ -144,7 +145,7 @@ async function getPublicNews(): Promise<NewsArticle[]> {
   }
 }
 
-export default async function BeritaPage() {
+async function BeritaContent() {
   const list = await getPublicNews();
   const [featured, ...rest] = list;
   const featuredHref = `/berita/${encodeURIComponent(featured.slug)}`;
@@ -252,5 +253,23 @@ export default async function BeritaPage() {
 
       <SiteFooter />
     </div>
+  );
+}
+
+export default function BeritaPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="bg-mist text-ink">
+          <SiteHeader />
+          <div className="mx-auto max-w-6xl px-4 py-20 md:px-6">
+            <div className="h-80 animate-pulse rounded-[2rem] bg-surface" />
+          </div>
+          <SiteFooter />
+        </div>
+      }
+    >
+      <BeritaContent />
+    </Suspense>
   );
 }

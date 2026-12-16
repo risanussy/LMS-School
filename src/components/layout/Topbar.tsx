@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { API_URL, api, fetchChoices } from "@/lib/api";
 import { Icon } from "@/components/ui/Icon";
-import { roleLabels } from "@/lib/navigation";
+import { navByRole, roleLabels } from "@/lib/navigation";
 import type { Role } from "@/lib/types";
 
 type Props = {
@@ -27,6 +27,15 @@ type AnnouncementItem = {
   published_at?: string;
   created_at?: string;
   date?: string;
+};
+
+type QuickSearchEntry = {
+  id: string;
+  category: "Menu" | "Siswa" | "Guru" | "Kelas" | "Mapel" | "Pengumuman";
+  title: string;
+  subtitle: string;
+  href: string;
+  icon: string;
 };
 
 const profileHrefByRole: Record<Role, string> = {
@@ -90,6 +99,14 @@ export function Topbar({ role, title = "Dashboard", onMenu }: Props) {
   const [readReady, setReadReady] = useState(false);
   const [dismissedPopupIds, setDismissedPopupIds] = useState<string[]>([]);
 
+  // State Pencarian Cepat (Command Palette)
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [dynamicEntries, setDynamicEntries] = useState<QuickSearchEntry[]>([]);
+  const [loadingSearchData, setLoadingSearchData] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+
   useEffect(() => {
     api<{ id?: string; full_name?: string }>("/auth/me")
       .then((p) => {
@@ -99,6 +116,106 @@ export function Topbar({ role, title = "Dashboard", onMenu }: Props) {
       .catch(() => setName("Akun"))
       .finally(() => setAuthLoaded(true));
   }, []);
+
+  // Shortcut Ctrl+K / Cmd+K & Escape untuk Pencarian Cepat
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      } else if (e.key === "Escape") {
+        setSearchOpen(false);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  // Muat entitas pencarian (Siswa, Guru, Kelas, Mapel) ketika modal Cari Cepat dibuka
+  useEffect(() => {
+    if (!searchOpen) return;
+    setSelectedIndex(0);
+    window.setTimeout(() => searchInputRef.current?.focus(), 30);
+
+    let cancelled = false;
+    async function loadQuickEntities() {
+      setLoadingSearchData(true);
+      try {
+        const items: QuickSearchEntry[] = [];
+        if (role === "admin" || role === "guru") {
+          const [students, teachers, classes, subjects] = await Promise.all([
+            fetchChoices<{ id: string; full_name?: string; name?: string; nis?: string; class_name?: string }>("/students").catch(() => []),
+            fetchChoices<{ id: string; full_name?: string; name?: string; nip?: string; subject_name?: string }>("/teachers").catch(() => []),
+            fetchChoices<{ id: string; name?: string; grade_level?: string }>("/classes").catch(() => []),
+            fetchChoices<{ id: string; name?: string; code?: string }>("/subjects").catch(() => []),
+          ]);
+
+          const basePrefix = role === "admin" ? "/admin" : "/guru";
+          for (const s of students) {
+            const label = s.full_name || s.name || "";
+            if (!label) continue;
+            items.push({
+              id: `student-${s.id}`,
+              category: "Siswa",
+              title: label,
+              subtitle: [s.nis ? `NIS ${s.nis}` : "", s.class_name || ""].filter(Boolean).join(" • ") || "Data Siswa",
+              href: `${basePrefix}/siswa`,
+              icon: "solar:user-rounded-bold-duotone",
+            });
+          }
+          if (role === "admin") {
+            for (const t of teachers) {
+              const label = t.full_name || t.name || "";
+              if (!label) continue;
+              items.push({
+                id: `teacher-${t.id}`,
+                category: "Guru",
+                title: label,
+                subtitle: [t.nip ? `NIP ${t.nip}` : "", t.subject_name || ""].filter(Boolean).join(" • ") || "Data Guru",
+                href: "/admin/guru",
+                icon: "solar:user-speak-bold-duotone",
+              });
+              for (const c of classes) {
+                if (!c.name) continue;
+                items.push({
+                  id: `class-${c.id}`,
+                  category: "Kelas",
+                  title: c.name,
+                  subtitle: c.grade_level ? `Tingkat ${c.grade_level}` : "Rombongan Belajar",
+                  href: "/admin/kelas",
+                  icon: "solar:buildings-2-bold-duotone",
+                });
+              }
+              for (const sub of subjects) {
+                if (!sub.name) continue;
+                items.push({
+                  id: `subject-${sub.id}`,
+                  category: "Mapel",
+                  title: sub.name,
+                  subtitle: sub.code ? `Kode ${sub.code}` : "Mata Pelajaran",
+                  href: "/admin/mapel",
+                  icon: "solar:book-2-bold-duotone",
+                });
+              }
+            }
+          }
+        }
+        if (!cancelled) {
+          // Deduplikasi berdasarkan id
+          const uniqueMap = new Map<string, QuickSearchEntry>();
+          for (const it of items) uniqueMap.set(it.id, it);
+          setDynamicEntries(Array.from(uniqueMap.values()));
+        }
+      } finally {
+        if (!cancelled) setLoadingSearchData(false);
+      }
+    }
+
+    void loadQuickEntities();
+    return () => {
+      cancelled = true;
+    };
+  }, [searchOpen, role]);
 
   const storageKey = useMemo(
     () => `ion_read_announcements_${userId || role}`,
@@ -160,7 +277,6 @@ export function Topbar({ role, title = "Dashboard", onMenu }: Props) {
     [announcements, readSet],
   );
 
-  // Pop-up otomatis saat baru login atau membuka web untuk pengumuman mode "popup" yang belum dibaca
   const unreadPopups = useMemo(() => {
     if (!readReady) return [];
     const dismissed = new Set(dismissedPopupIds);
@@ -175,6 +291,48 @@ export function Topbar({ role, title = "Dashboard", onMenu }: Props) {
 
   const activePopup = unreadPopups[0] ?? null;
   const targetPageHref = announcementHrefByRole[role];
+
+  // Gabungkan semua entri pencarian: Menu navigasi role + Pengumuman + Data entitas
+  const allSearchEntries = useMemo<QuickSearchEntry[]>(() => {
+    const navItems = (navByRole[role] || []).map((item) => ({
+      id: `nav-${item.href}`,
+      category: "Menu" as const,
+      title: item.label,
+      subtitle: `Halaman ${roleLabels[role]} • ${item.href}`,
+      href: item.href,
+      icon: item.icon || "solar:compass-bold-duotone",
+    }));
+
+    const annItems = announcements.slice(0, 15).map((a) => ({
+      id: `ann-${a.id}`,
+      category: "Pengumuman" as const,
+      title: a.title,
+      subtitle: formatAnnouncementDate(a.published_at || a.created_at || a.date) || "Pengumuman Sekolah",
+      href: announcementHrefByRole[role],
+      icon: "solar:bell-bing-bold-duotone",
+    }));
+
+    return [...navItems, ...annItems, ...dynamicEntries];
+  }, [role, announcements, dynamicEntries]);
+
+  const filteredSearchEntries = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    if (!q) return allSearchEntries.slice(0, 12);
+    return allSearchEntries
+      .filter(
+        (item) =>
+          item.title.toLowerCase().includes(q) ||
+          item.subtitle.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q),
+      )
+      .slice(0, 20);
+  }, [allSearchEntries, searchTerm]);
+
+  function handleSelectSearchItem(entry: QuickSearchEntry) {
+    setSearchOpen(false);
+    setSearchTerm("");
+    router.push(entry.href);
+  }
 
   function handleBellClick() {
     const allIds = announcements.map((a) => a.id).filter(Boolean);
@@ -220,10 +378,19 @@ export function Topbar({ role, title = "Dashboard", onMenu }: Props) {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <div className="hidden items-center gap-2 rounded-xl border border-white/25 bg-white/15 px-3 py-2 text-sm text-white/85 md:flex">
+          {/* Tombol Cari Cepat Aktif (Klik atau Ctrl+K) */}
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-white/25 bg-white/15 px-3 py-2 text-sm text-white/90 transition hover:bg-white/25"
+            aria-label="Cari cepat"
+          >
             <Icon icon="solar:magnifer-linear" width={18} height={18} />
-            <span>Cari cepat...</span>
-          </div>
+            <span className="hidden md:inline">Cari cepat...</span>
+            <kbd className="hidden rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold text-white/90 lg:inline">
+              Ctrl K
+            </kbd>
+          </button>
 
           {/* Tombol Lonceng -> Langsung Buka Halaman Pengumuman */}
           <button
@@ -259,6 +426,147 @@ export function Topbar({ role, title = "Dashboard", onMenu }: Props) {
         </div>
       </header>
 
+      {/* Modal Pencarian Cepat (Command Palette) */}
+      {searchOpen ? (
+        <div
+          className="fixed inset-0 z-50 flex items-start justify-center bg-slate-900/55 p-4 pt-20 backdrop-blur-xs"
+          onClick={() => setSearchOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-xl overflow-hidden rounded-2xl border border-[#126AC8]/20 bg-white shadow-2xl"
+          >
+            <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-3.5">
+              <Icon
+                icon="solar:magnifer-bold-duotone"
+                width={20}
+                height={20}
+                className="text-[#126AC8]"
+              />
+              <input
+                ref={searchInputRef}
+                type="text"
+                value={searchTerm}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  setSelectedIndex(0);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowDown") {
+                    e.preventDefault();
+                    setSelectedIndex((prev) =>
+                      filteredSearchEntries.length > 0
+                        ? (prev + 1) % filteredSearchEntries.length
+                        : 0,
+                    );
+                  } else if (e.key === "ArrowUp") {
+                    e.preventDefault();
+                    setSelectedIndex((prev) =>
+                      filteredSearchEntries.length > 0
+                        ? (prev - 1 + filteredSearchEntries.length) %
+                          filteredSearchEntries.length
+                        : 0,
+                    );
+                  } else if (e.key === "Enter" && filteredSearchEntries[selectedIndex]) {
+                    e.preventDefault();
+                    handleSelectSearchItem(filteredSearchEntries[selectedIndex]);
+                  }
+                }}
+                placeholder="Ketik nama menu, siswa, guru, kelas, mapel, atau pengumuman..."
+                className="flex-1 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400"
+              />
+              {searchTerm ? (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm("")}
+                  className="rounded-lg px-2 py-1 text-xs font-medium text-slate-500 hover:bg-slate-100"
+                >
+                  Hapus
+                </button>
+              ) : null}
+              <button
+                type="button"
+                onClick={() => setSearchOpen(false)}
+                className="rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-500 hover:bg-slate-100"
+              >
+                ESC
+              </button>
+            </div>
+
+            <div className="max-h-96 overflow-y-auto p-2">
+              {loadingSearchData && dynamicEntries.length === 0 ? (
+                <p className="px-3 py-2 text-xs text-slate-400">
+                  Memuat indeks data...
+                </p>
+              ) : null}
+
+              {filteredSearchEntries.length === 0 ? (
+                <div className="py-10 text-center">
+                  <p className="text-sm font-semibold text-slate-700">
+                    Tidak ada hasil untuk &ldquo;{searchTerm}&rdquo;
+                  </p>
+                  <p className="mt-1 text-xs text-slate-400">
+                    Coba kata kunci lain seperti Absensi, Keuangan, Siswa, atau Guru.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-1">
+                  {filteredSearchEntries.map((item, idx) => {
+                    const active = idx === selectedIndex;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onMouseEnter={() => setSelectedIndex(idx)}
+                        onClick={() => handleSelectSearchItem(item)}
+                        className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left transition ${
+                          active
+                            ? "bg-[#126AC8] text-white"
+                            : "text-slate-700 hover:bg-[#EAF3FD]"
+                        }`}
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
+                          <div
+                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                              active
+                                ? "bg-white/20 text-white"
+                                : "bg-[#EAF3FD] text-[#126AC8]"
+                            }`}
+                          >
+                            <Icon icon={item.icon} width={18} height={18} />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold">
+                              {item.title}
+                            </p>
+                            <p
+                              className={`truncate text-xs ${
+                                active ? "text-white/85" : "text-slate-400"
+                              }`}
+                            >
+                              {item.subtitle}
+                            </p>
+                          </div>
+                        </div>
+                        <span
+                          className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                            active
+                              ? "bg-white/20 text-white"
+                              : "bg-[#EAF3FD] text-[#126AC8]"
+                          }`}
+                        >
+                          {item.category}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      ) : null}
+
       {/* Auto Pop-up Pengumuman saat baru selesai login atau baru buka web */}
       {activePopup ? (
         <div
@@ -267,7 +575,7 @@ export function Topbar({ role, title = "Dashboard", onMenu }: Props) {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[90vh] w-full max-w-2xl space-y-4 overflow-y-auto rounded-2xl border border-[#126AC8]/20 bg-white p-6 text-[#0F2942] shadow-2xl text-[#126AC8]"
+            className="max-h-[90vh] w-full max-w-2xl space-y-4 overflow-y-auto rounded-2xl border border-[#126AC8]/20 bg-white p-6 text-[#0F2942] shadow-2xl"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1">

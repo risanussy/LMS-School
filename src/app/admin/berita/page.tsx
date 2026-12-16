@@ -103,6 +103,7 @@ export default function AdminBeritaPage() {
     setLocalPreview("");
     setIsPublished(true);
     setIsPinned(false);
+    setIsPinned(false);
     setUploadError("");
     setFormOpen(true);
   }
@@ -116,6 +117,7 @@ export default function AdminBeritaPage() {
     setImageUrl(row.image_url || "");
     setLocalPreview(resolveMediaUrl(row.image_url));
     setIsPublished(row.is_published !== false);
+    setIsPinned(Boolean(row.is_pinned));
     setIsPinned(Boolean(row.is_pinned));
     setUploadError("");
     setFormOpen(true);
@@ -198,7 +200,7 @@ export default function AdminBeritaPage() {
     setPinningId(row.id);
     setFeedback(null);
     try {
-      await api(`/admin/news/${row.id}/pin`, { method: "PATCH" });
+      await api(`/admin/news/${row.id}/pin`, { method: "POST" });
       setFeedback({
         type: "ok",
         text: row.is_pinned
@@ -249,9 +251,7 @@ export default function AdminBeritaPage() {
   }, [rows, categoryFilter, search]);
 
   const columns: Column<NewsRow>[] = [
-    {
-      key: "title",
-      label: "Judul Kabar / Berita",
+    { key: "title", header: "Judul Kabar / Berita",
       render: (r) => {
         const thumb = resolveMediaUrl(r.image_url);
         return (
@@ -275,7 +275,15 @@ export default function AdminBeritaPage() {
                     Pinned
                   </span>
                 ) : null}
+                <div className="flex items-center gap-2">
+                {r.is_pinned ? (
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#126AC8] px-2 py-0.5 text-[11px] font-semibold text-white">
+                    <Icon icon="solar:pin-bold" width={12} height={12} />
+                    Pinned
+                  </span>
+                ) : null}
                 <p className="truncate font-semibold text-ink">{r.title || "—"}</p>
+              </div>
               </div>
               <p className="line-clamp-1 text-xs text-muted">
                 {r.summary || r.content || "Tidak ada ringkasan"}
@@ -285,17 +293,13 @@ export default function AdminBeritaPage() {
         );
       },
     },
-    {
-      key: "category",
-      label: "Kategori",
+    { key: "category", header: "Kategori",
       render: (r) => {
         const cat = r.category || "Berita";
         return <Badge tone={categoryTone[cat] || "sea"}>{cat}</Badge>;
       },
     },
-    {
-      key: "status",
-      label: "Status Publik",
+    { key: "status", header: "Status Publik",
       render: (r) =>
         r.is_published !== false ? (
           <Badge tone="success">Terbit di /berita</Badge>
@@ -303,18 +307,14 @@ export default function AdminBeritaPage() {
           <Badge tone="muted">Draf</Badge>
         ),
     },
-    {
-      key: "created_at",
-      label: "Tanggal",
+    { key: "created_at", header: "Tanggal",
       render: (r) => (
         <span className="text-xs text-muted">
           {r.created_at ? String(r.created_at).slice(0, 10) : "—"}
         </span>
       ),
     },
-    {
-      key: "actions",
-      label: "Aksi",
+    { key: "actions", header: "Aksi",
       render: (r) => (
         <div className="flex flex-wrap items-center gap-1.5">
           <button
@@ -323,8 +323,7 @@ export default function AdminBeritaPage() {
             onClick={() => void handleTogglePin(r)}
             className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition disabled:opacity-50 ${
               r.is_pinned
-                ? "bg-[#126AC8] text-white hover:bg-[#0E55A1]"
-                : "border border-line bg-foam text-sea hover:bg-sand"
+                ? "bg-[#126AC8] text-white shadow-xs" : "bg-[#EAF3FD] text-[#126AC8] hover:bg-[#126AC8] hover:text-white"
             }`}
           >
             <Icon icon="solar:pin-bold" width={13} height={13} />
@@ -333,14 +332,14 @@ export default function AdminBeritaPage() {
           <button
             type="button"
             onClick={() => setPreviewRow(r)}
-            className="rounded-lg border border-line bg-surface px-2.5 py-1 text-xs font-medium text-ink hover:bg-foam"
+            className="rounded-lg border border-line bg-surface px-2.5 py-1 text-xs font-medium text-white hover:bg-[#126AC8] hover:text-white"
           >
             Lihat
           </button>
           <button
             type="button"
             onClick={() => openEditModal(r)}
-            className="rounded-lg border border-line bg-surface px-2.5 py-1 text-xs font-medium text-sea hover:bg-foam"
+            className="rounded-lg border border-line bg-surface px-2.5 py-1 text-xs font-medium text-sea hover:bg-[#126AC8] hover:text-white"
           >
             Edit
           </button>
@@ -393,8 +392,7 @@ export default function AdminBeritaPage() {
               onClick={() => setCategoryFilter(cat)}
               className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
                 categoryFilter === cat
-                  ? "bg-[#126AC8] text-[#0F2942]"
-                  : "bg-foam text-ink hover:bg-sand"
+                  ? "bg-[#126AC8] text-white shadow-xs" : "bg-[#EAF3FD] text-[#126AC8] hover:bg-[#126AC8] hover:text-white"
               }`}
             >
               {cat || "Semua Kategori"}
@@ -420,12 +418,11 @@ export default function AdminBeritaPage() {
           rowKey={(r) => r.id}
           columns={columns}
           rows={filtered}
-          emptyText="Belum ada kabar / berita sekolah. Klik 'Tulis Berita Baru' untuk menerbitkan artikel pertama."
         />
       )}
 
       {formOpen ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#126AC8] text-white shadow-xs/50 p-4 backdrop-blur-xs">
           <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-line bg-surface p-6 shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="font-display text-lg font-bold text-ink">
@@ -595,7 +592,7 @@ export default function AdminBeritaPage() {
       ) : null}
 
       {previewRow ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#126AC8] text-white shadow-xs/50 p-4 backdrop-blur-xs">
           <div className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-line bg-surface p-6 shadow-2xl">
             <div className="flex items-start justify-between gap-3">
               <div>

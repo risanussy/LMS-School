@@ -88,7 +88,7 @@ export default function ParentAttendancePage() {
   const cards = [
     { label: "Hadir", value: Number(summary.hadir_percent ?? 0), color: "bg-success", icon: "solar:check-circle-bold-duotone", tone: "success" as const },
     { label: "Izin", value: Number(summary.izin_percent ?? 0), color: "bg-accent", icon: "solar:document-text-bold-duotone", tone: "accent" as const },
-    { label: "Sakit", value: Number(summary.sakit_percent ?? 0), color: "bg-sea", icon: "solar:heart-pulse-bold-duotone", tone: "sea" as const },
+    { label: "Sakit", value: Number(summary.sakit_percent ?? 0), color: "bg-[#126AC8] hover:bg-[#0E56A3] text-white", icon: "solar:heart-pulse-bold-duotone", tone: "sea" as const },
     { label: "Alpa", value: Number(summary.alpa_percent ?? 0), color: "bg-danger", icon: "solar:close-circle-bold-duotone", tone: "ink" as const },
   ];
 

@@ -158,7 +158,7 @@ export default function ParentAcademicPage() {
                   render: (row) => (
                     <div className="flex min-w-40 items-center gap-3">
                       <div className="h-2 flex-1 overflow-hidden rounded-full bg-sand">
-                        <div className="h-full rounded-full bg-sea text-white" style={{ width: `${row.score}%` }} />
+                        <div className="h-full rounded-full bg-[#126AC8] hover:bg-[#0E56A3] text-white" style={{ width: `${row.score}%` }} />
                       </div>
                       <span className="w-8 text-right font-semibold">{row.score}</span>
                     </div>

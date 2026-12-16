@@ -302,7 +302,7 @@ export function GuruResources({ kind }: { kind: "materials" | "assignments" }) {
             </thead>
             <tbody className="divide-y divide-line/70 bg-white/60">
               {items.map((item) => (
-                <tr key={item.id} className="hover:bg-foam/45">
+                <tr key={item.id} className="hover:bg-[#EAF3FD]/60/45">
                   <td className="px-4 py-3.5 font-semibold text-ink">
                     {item.title}
                   </td>
@@ -333,7 +333,7 @@ export function GuruResources({ kind }: { kind: "materials" | "assignments" }) {
                   <td className="px-4 py-3.5">
                     <div className="flex flex-wrap items-center gap-2">
                       {kind === "materials" ? (
-                        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-white px-3 py-1.5 text-xs font-semibold text-[#126AC8] hover:bg-foam">
+                        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-white px-3 py-1.5 text-xs font-semibold text-[#126AC8] hover:bg-[#126AC8] hover:text-white">
                           <Icon
                             icon="solar:upload-minimalistic-bold-duotone"
                             width={15}

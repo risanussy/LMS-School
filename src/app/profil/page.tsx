@@ -136,7 +136,7 @@ export default async function ProfilPage() {
         </ol>
       </section>
 
-      <section className="bg-ink text-white">
+      <section className="bg-[#126AC8] text-white shadow-xs">
         <div className="mx-auto max-w-6xl px-4 py-16 md:px-6">
           <p className="text-sm uppercase tracking-[0.2em] text-accent">Fasilitas</p>
           <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight">Dukungan penuh untuk belajar</h2>
