@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { DataTable } from "@/components/ui/DataTable";
 import { EmptyHint } from "@/components/ui/EmptyHint";
@@ -23,9 +23,19 @@ type ClassRow = {
   name: string;
 };
 
+function getClassLabel(row: StudentRow, classMap: Record<string, string>): string {
+  return (
+    row.class_name?.trim() ||
+    (row.class_id ? classMap[row.class_id]?.trim() : "") ||
+    "Tanpa Kelas"
+  );
+}
+
 export default function GuruSiswaPage() {
   const [rows, setRows] = useState<StudentRow[]>([]);
+  const [classes, setClasses] = useState<ClassRow[]>([]);
   const [classMap, setClassMap] = useState<Record<string, string>>({});
+  const [selectedClass, setSelectedClass] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -42,6 +52,7 @@ export default function GuruSiswaPage() {
         if (!active) return;
         const map: Record<string, string> = {};
         for (const c of classList) map[c.id] = c.name;
+        setClasses(classList);
         setClassMap(map);
         setRows(studentList);
       } catch (err) {
@@ -56,6 +67,42 @@ export default function GuruSiswaPage() {
       active = false;
     };
   }, []);
+
+  const classOptions = useMemo(() => {
+    const counts = new Map<string, { label: string; count: number }>();
+
+    for (const c of classes) {
+      const label = c.name?.trim();
+      if (!label) continue;
+      const key = label.toLowerCase();
+      if (!counts.has(key)) counts.set(key, { label, count: 0 });
+    }
+
+    for (const row of rows) {
+      const label = getClassLabel(row, classMap);
+      const key = label.toLowerCase();
+      const prev = counts.get(key);
+      if (prev) {
+        prev.count += 1;
+      } else {
+        counts.set(key, { label, count: 1 });
+      }
+    }
+
+    return Array.from(counts.entries())
+      .map(([key, val]) => ({ key, ...val }))
+      .sort((a, b) => a.label.localeCompare(b.label, "id"));
+  }, [classes, rows, classMap]);
+
+  const filteredRows = useMemo(() => {
+    if (!selectedClass) return rows;
+    return rows.filter(
+      (row) => getClassLabel(row, classMap).toLowerCase() === selectedClass,
+    );
+  }, [rows, classMap, selectedClass]);
+
+  const activeClassLabel =
+    classOptions.find((c) => c.key === selectedClass)?.label || "";
 
   return (
     <div>
@@ -78,47 +125,122 @@ export default function GuruSiswaPage() {
           description="Data siswa dari kelas yang Anda ampu belum tersedia."
         />
       ) : (
-        <DataTable
-          rows={rows}
-          rowKey={(row) => row.id}
-          columns={[
-            {
-              key: "name",
-              header: "Nama",
-              render: (row) => {
-                const displayName = row.full_name || row.name || "Siswa";
-                return (
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-sea/10 text-sm font-semibold text-sea">
-                      {displayName.charAt(0)}
-                    </span>
-                    <span className="font-medium">{displayName}</span>
-                  </div>
-                );
-              },
-            },
-            { key: "nis", header: "NIS", render: (row) => row.nis || "-" },
-            {
-              key: "className",
-              header: "Kelas",
-              render: (row) => (
-                <Badge tone="sea">
-                  {row.class_name || (row.class_id ? classMap[row.class_id] : undefined) || "-"}
-                </Badge>
-              ),
-            },
-            { key: "parent", header: "Orang Tua", render: (row) => row.parent_name || "-" },
-            {
-              key: "status",
-              header: "Status",
-              render: (row) => {
-                const st = row.status || "Aktif";
-                const isActive = st.toLowerCase() === "aktif" || st.toLowerCase() === "active";
-                return <Badge tone={isActive ? "success" : "muted"}>{st}</Badge>;
-              },
-            },
-          ]}
-        />
+        <>
+          <div className="soft-panel mb-6 space-y-4 rounded-2xl p-5">
+            <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="flex items-center gap-3">
+                  <span className="text-sm font-medium text-ink">Kelas</span>
+                  <select
+                    value={selectedClass}
+                    onChange={(e) => setSelectedClass(e.target.value)}
+                    className="rounded-xl border border-line bg-surface px-3 py-2 text-sm outline-none ring-sea focus:ring-2"
+                  >
+                    <option value="">Semua Kelas ({rows.length})</option>
+                    {classOptions.map((opt) => (
+                      <option key={opt.key} value={opt.key}>
+                        {opt.label} ({opt.count})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                {selectedClass ? (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedClass("")}
+                    className="cursor-pointer rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold text-muted transition hover:bg-[#EAF3FD] hover:text-[#126AC8]"
+                  >
+                    Reset
+                  </button>
+                ) : null}
+              </div>
+
+              <Badge tone="sea">
+                Menampilkan {filteredRows.length} dari {rows.length} siswa
+              </Badge>
+            </div>
+
+            {classOptions.length > 0 && classOptions.length <= 10 ? (
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSelectedClass("")}
+                  className={`cursor-pointer rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                    selectedClass === ""
+                      ? "bg-[#126AC8] text-white"
+                      : "bg-[#EAF3FD] text-[#126AC8] hover:bg-[#126AC8]/15"
+                  }`}
+                >
+                  Semua Kelas ({rows.length})
+                </button>
+                {classOptions.map((opt) => (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    onClick={() => setSelectedClass(opt.key)}
+                    className={`cursor-pointer rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                      selectedClass === opt.key
+                        ? "bg-[#126AC8] text-white"
+                        : "bg-[#EAF3FD] text-[#126AC8] hover:bg-[#126AC8]/15"
+                    }`}
+                  >
+                    {opt.label} ({opt.count})
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+
+          {filteredRows.length === 0 ? (
+            <EmptyHint
+              title="Belum ada siswa di kelas ini"
+              description={`Tidak ditemukan data siswa untuk kelas ${activeClassLabel || "yang dipilih"}.`}
+            />
+          ) : (
+            <DataTable
+              rows={filteredRows}
+              rowKey={(row) => row.id}
+              columns={[
+                {
+                  key: "name",
+                  header: "Nama",
+                  render: (row) => {
+                    const displayName = row.full_name || row.name || "Siswa";
+                    return (
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-sea/10 text-sm font-semibold text-sea">
+                          {displayName.charAt(0)}
+                        </span>
+                        <span className="font-medium">{displayName}</span>
+                      </div>
+                    );
+                  },
+                },
+                { key: "nis", header: "NIS", render: (row) => row.nis || "-" },
+                {
+                  key: "className",
+                  header: "Kelas",
+                  render: (row) => (
+                    <Badge tone="sea">
+                      {row.class_name || (row.class_id ? classMap[row.class_id] : undefined) || "-"}
+                    </Badge>
+                  ),
+                },
+                { key: "parent", header: "Orang Tua", render: (row) => row.parent_name || "-" },
+                {
+                  key: "status",
+                  header: "Status",
+                  render: (row) => {
+                    const st = row.status || "Aktif";
+                    const isActive = st.toLowerCase() === "aktif" || st.toLowerCase() === "active";
+                    return <Badge tone={isActive ? "success" : "muted"}>{st}</Badge>;
+                  },
+                },
+              ]}
+            />
+          )}
+        </>
       )}
     </div>
   );

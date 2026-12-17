@@ -93,6 +93,27 @@ export function Topbar({ role, title = "Dashboard", onMenu }: Props) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [userId, setUserId] = useState("");
+  const [canScanQR, setCanScanQR] = useState(role !== "guru");
+
+  useEffect(() => {
+    if (role !== "guru") return;
+    let active = true;
+    const checkAccess = () => {
+      api<{ can_scan: boolean }>("/qr/access")
+        .then((res) => {
+          if (active) setCanScanQR(Boolean(res.can_scan));
+        })
+        .catch(() => {
+          if (active) setCanScanQR(false);
+        });
+    };
+    checkAccess();
+    window.addEventListener("focus", checkAccess);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", checkAccess);
+    };
+  }, [role]);
   const [authLoaded, setAuthLoaded] = useState(false);
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>([]);
   const [readIds, setReadIds] = useState<string[]>([]);
@@ -294,7 +315,9 @@ export function Topbar({ role, title = "Dashboard", onMenu }: Props) {
 
   // Gabungkan semua entri pencarian: Menu navigasi role + Pengumuman + Data entitas
   const allSearchEntries = useMemo<QuickSearchEntry[]>(() => {
-    const navItems = (navByRole[role] || []).map((item) => ({
+    const navItems = (navByRole[role] || [])
+      .filter((item) => role !== "guru" || canScanQR || item.href !== "/guru/absensi-qr")
+      .map((item) => ({
       id: `nav-${item.href}`,
       category: "Menu" as const,
       title: item.label,
@@ -313,7 +336,7 @@ export function Topbar({ role, title = "Dashboard", onMenu }: Props) {
     }));
 
     return [...navItems, ...annItems, ...dynamicEntries];
-  }, [role, announcements, dynamicEntries]);
+  }, [role, canScanQR, announcements, dynamicEntries]);
 
   const filteredSearchEntries = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -360,7 +383,7 @@ export function Topbar({ role, title = "Dashboard", onMenu }: Props) {
   return (
     <>
       <header className="sticky top-0 z-30 flex h-20 w-full items-center justify-between border-b border-[#0E55A1] bg-[#126AC8] px-4 text-white md:px-6">
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
             onClick={onMenu}
@@ -373,11 +396,11 @@ export function Topbar({ role, title = "Dashboard", onMenu }: Props) {
             <p className="text-xs uppercase tracking-[0.18em] text-white/80">
               {roleLabels[role]}
             </p>
-            <h2 className="font-display text-lg font-semibold text-white">{title}</h2>
+            <h2 className="truncate font-display text-lg font-semibold text-white">{title}</h2>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           {/* Tombol Cari Cepat Aktif (Klik atau Ctrl+K) */}
           <button
             type="button"

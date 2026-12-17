@@ -1,5 +1,5 @@
-import { AdminQrAttendance } from "@/components/features/AdminQrAttendance";
+import { StudentQRModule } from "@/components/features/StudentQRModule";
 
 export default function Page() {
-  return <AdminQrAttendance />;
+  return <StudentQRModule mode="admin" />;
 }

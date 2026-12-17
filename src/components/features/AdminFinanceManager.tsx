@@ -356,7 +356,7 @@ export function AdminFinanceManager() {
         </div>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
         <StatCard
           label="Pemasukan Bulan Ini"
           value={formatRupiah(kpis?.monthly_income ?? 0)}

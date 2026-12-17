@@ -148,14 +148,3 @@ button.bg-\[\#126AC8\]:focus-visible {
   background-color: #0B4685 !important;
   color: #ffffff !important;
 }
-
-/* mobile-full-navbar */
-@media (max-width: 1023px) {
-  html,
-  body {
-    min-width: 100%;
-    width: max-content;
-    overflow-x: visible;
-  }
-}
-/* end-mobile-full-navbar */

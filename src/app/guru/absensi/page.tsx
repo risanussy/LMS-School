@@ -1,43 +1,71 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { DataTable } from "@/components/ui/DataTable";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { api, fetchChoices } from "@/lib/api";
 
-type Status = "Hadir" | "Izin" | "Sakit" | "Alpa";
-
-const options: { value: Status; active: string }[] = [
-  { value: "Hadir", active: "bg-success text-white" },
-  { value: "Izin", active: "bg-accent text-ink" },
-  { value: "Sakit", active: "bg-[#126AC8] hover:bg-[#0E56A3] text-white" },
-  { value: "Alpa", active: "bg-danger text-white" },
-];
-
 type ClassItem = { id: string; name: string };
-type StudentItem = {
-  id: string;
-  student_id?: string;
-  nis?: string;
-  full_name?: string;
-  name?: string;
-  class_id?: string;
+type AttendanceRow = {
+  student_id: string;
+  nis: string;
+  full_name: string;
+  status: string;
+  method: string;
+  time: string;
+  notes: string;
 };
 
+function getTodayLocal(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function statusPillClass(status: string): string {
+  const s = status.trim().toLowerCase();
+  if (s === "hadir") return "bg-emerald-100 text-emerald-700";
+  if (s === "terlambat") return "bg-amber-100 text-amber-800";
+  if (s === "izin") return "bg-sky-100 text-sky-700";
+  if (s === "sakit") return "bg-indigo-100 text-indigo-700";
+  if (s === "alpa" || s === "alpha") return "bg-rose-100 text-rose-700";
+  return "bg-slate-100 text-slate-600";
+}
+
 export default function GuruAbsensiPage() {
+  const router = useRouter();
   const [classes, setClasses] = useState<ClassItem[]>([]);
   const [classId, setClassId] = useState("");
-  const [students, setStudents] = useState<StudentItem[]>([]);
-  const [marks, setMarks] = useState<Record<string, Status>>({});
+  const [rows, setRows] = useState<AttendanceRow[]>([]);
   const [date, setDate] = useState("");
+  const [canScan, setCanScan] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    setDate(new Date().toISOString().slice(0, 10));
+    setDate(getTodayLocal());
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const checkAccess = () => {
+      api<{ can_scan: boolean }>("/qr/access")
+        .then((res) => {
+          if (active) setCanScan(Boolean(res.can_scan));
+        })
+        .catch(() => {
+          if (active) setCanScan(false);
+        });
+    };
+    checkAccess();
+    window.addEventListener("focus", checkAccess);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", checkAccess);
+    };
   }, []);
 
   useEffect(() => {
@@ -51,94 +79,92 @@ export default function GuruAbsensiPage() {
         if (list.length > 0) setClassId(list[0].id);
       } catch (err) {
         if (!active) return;
-        setFeedback({ type: "err", text: err instanceof Error ? err.message : "Gagal memuat daftar kelas" });
+        setError(err instanceof Error ? err.message : "Gagal memuat daftar kelas");
       } finally {
         if (active) setLoading(false);
       }
     }
-    loadClasses();
+    void loadClasses();
     return () => {
       active = false;
     };
   }, []);
 
-  useEffect(() => {
-    if (!classId) return;
-    let active = true;
-    async function loadStudents() {
-      setLoading(true);
-      setFeedback(null);
-      try {
-        const list = await fetchChoices<StudentItem>(`/classes/${classId}/students`).catch(() =>
-          fetchChoices<StudentItem>(`/students?class_id=${classId}`),
-        );
-        if (!active) return;
-        setStudents(list.map((item) => ({ ...item, id: item.student_id || item.id })));
-      } catch (err) {
-        if (!active) return;
-        setFeedback({ type: "err", text: err instanceof Error ? err.message : "Gagal memuat siswa kelas" });
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-    loadStudents();
-    return () => {
-      active = false;
-    };
-  }, [classId]);
-
-  const statusOf = (id: string): Status => marks[id] ?? "Hadir";
-
-  const summary = options.map((opt) => ({
-    ...opt,
-    count: students.filter((r) => statusOf(r.id) === opt.value).length,
-  }));
-
-  async function handleSave() {
-    if (students.length === 0) return;
-    setSaving(true);
-    setFeedback(null);
+  const loadAttendance = useCallback(async () => {
+    if (!classId || !date) return;
+    setLoading(true);
+    setError("");
     try {
-      await api("/attendances/bulk", {
-        method: "POST",
-        body: JSON.stringify({
-          date,
-          records: students.map((s) => ({
-            student_id: s.id,
-            status: statusOf(s.id).toLowerCase(),
-          })),
-        }),
-      });
-      setFeedback({ type: "ok", text: `Absensi ${students.length} siswa berhasil disimpan.` });
+      const res = await api<{ items: AttendanceRow[] }>(
+        `/qr/class-attendance?class_id=${encodeURIComponent(classId)}&date=${encodeURIComponent(date)}`,
+      );
+      setRows(res.items || []);
     } catch (err) {
-      setFeedback({ type: "err", text: err instanceof Error ? err.message : "Gagal menyimpan absensi" });
+      setError(err instanceof Error ? err.message : "Gagal memuat kehadiran siswa");
+      setRows([]);
     } finally {
-      setSaving(false);
+      setLoading(false);
     }
-  }
+  }, [classId, date]);
+
+  useEffect(() => {
+    void loadAttendance();
+  }, [loadAttendance]);
+
+  const summary = useMemo(() => {
+    const counts = {
+      hadir: 0,
+      terlambat: 0,
+      izin: 0,
+      sakit: 0,
+      alpa: 0,
+      belum: 0,
+    };
+    for (const r of rows) {
+      const s = r.status.trim().toLowerCase();
+      if (s === "hadir") counts.hadir += 1;
+      else if (s === "terlambat") counts.terlambat += 1;
+      else if (s === "izin") counts.izin += 1;
+      else if (s === "sakit") counts.sakit += 1;
+      else if (s === "alpa" || s === "alpha") counts.alpa += 1;
+      else counts.belum += 1;
+    }
+    return counts;
+  }, [rows]);
+
+  const headerActions = [
+    ...(canScan
+      ? [
+          {
+            label: "Scan QR Siswa",
+            icon: "solar:qr-code-bold-duotone",
+            onClick: () => router.push("/guru/absensi-qr"),
+          },
+        ]
+      : []),
+    {
+      label: "Muat Ulang",
+      icon: "solar:refresh-bold-duotone",
+      onClick: () => void loadAttendance(),
+      disabled: loading || !classId,
+    },
+  ];
 
   return (
     <div>
       <PageHeader
         title="Absensi"
-        description="Tandai kehadiran siswa untuk kelas dan tanggal yang dipilih."
-        actions={[
-          {
-            label: saving ? "Menyimpan..." : "Simpan Absensi",
-            icon: "solar:check-circle-bold-duotone",
-            onClick: handleSave,
-            disabled: saving || students.length === 0,
-          },
-        ]}
+        description={
+          canScan
+            ? "Pantau kehadiran siswa secara langsung. Akun Anda memiliki izin Scan QR siswa dari Admin."
+            : "Pantau kehadiran siswa untuk kelas dan tanggal yang dipilih (mode lihat saja)."
+        }
+        actions={headerActions}
       />
 
-      {feedback ? (
-        <div
-          className={`soft-panel mb-4 rounded-2xl p-4 text-sm ${
-            feedback.type === "ok" ? "bg-success/10 text-success" : "bg-danger/10 text-danger"
-          }`}
-        >
-          {feedback.text}
+      {error ? (
+        <div className="soft-panel mb-4 rounded-2xl bg-danger/10 p-4 text-sm text-danger">
+          {error}
         </div>
       ) : null}
 
@@ -170,75 +196,75 @@ export default function GuruAbsensiPage() {
           </label>
         </div>
         <div className="flex flex-wrap gap-2">
-          {summary.map((s) => (
-            <Badge
-              key={s.value}
-              tone={
-                s.value === "Hadir"
-                  ? "success"
-                  : s.value === "Izin"
-                    ? "accent"
-                    : s.value === "Sakit"
-                      ? "sea"
-                      : "danger"
-              }
-            >
-              {s.value}: {s.count}
-            </Badge>
-          ))}
+          <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">
+            Hadir: {summary.hadir}
+          </span>
+          <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
+            Terlambat: {summary.terlambat}
+          </span>
+          <span className="rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold text-sky-700">
+            Izin: {summary.izin}
+          </span>
+          <span className="rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-700">
+            Sakit: {summary.sakit}
+          </span>
+          <span className="rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold text-rose-700">
+            Alpa: {summary.alpa}
+          </span>
+          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+            Belum Absen: {summary.belum}
+          </span>
         </div>
       </div>
 
       {loading ? (
-        <div className="soft-panel rounded-2xl p-6 text-sm text-muted">Memuat daftar siswa...</div>
-      ) : students.length === 0 ? (
+        <div className="soft-panel rounded-2xl p-6 text-sm text-muted">Memuat kehadiran siswa...</div>
+      ) : rows.length === 0 ? (
         <div className="soft-panel rounded-2xl p-6 text-sm text-muted">
           Belum ada data siswa untuk kelas yang dipilih.
         </div>
       ) : (
         <DataTable
-          rows={students}
-          rowKey={(row) => row.id}
+          rows={rows}
+          rowKey={(row) => row.student_id}
           columns={[
             { key: "nis", header: "NIS", render: (row) => row.nis || "-" },
             {
               key: "name",
               header: "Nama",
-              render: (row) => <span className="font-medium">{row.full_name || row.name || "Siswa"}</span>,
+              render: (row) => <span className="font-medium">{row.full_name || "Siswa"}</span>,
             },
             {
               key: "status",
-              header: "Kehadiran",
+              header: "Status Kehadiran",
               render: (row) => (
-                <div className="flex flex-wrap gap-2">
-                  {options.map((opt) => {
-                    const selected = statusOf(row.id) === opt.value;
-                    return (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        aria-pressed={selected}
-                        onClick={() => setMarks((prev) => ({ ...prev, [row.id]: opt.value }))}
-                        className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
-                          selected ? opt.active : "bg-foam text-muted hover:bg-[#126AC8] hover:text-white hover:text-white"
-                        }`}
-                      >
-                        {opt.value}
-                      </button>
-                    );
-                  })}
-                </div>
+                <span
+                  className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${statusPillClass(row.status)}`}
+                >
+                  {row.status}
+                </span>
               ),
+            },
+            {
+              key: "time",
+              header: "Jam",
+              render: (row) => <span className="text-sm text-muted">{row.time || "-"}</span>,
+            },
+            {
+              key: "method",
+              header: "Metode",
+              render: (row) =>
+                row.method && row.method !== "-" ? (
+                  <span className="inline-flex rounded-full bg-[#EAF3FD] px-2.5 py-0.5 text-xs font-semibold text-[#126AC8]">
+                    {row.method}
+                  </span>
+                ) : (
+                  <span className="text-sm text-muted">-</span>
+                ),
             },
           ]}
         />
       )}
-
-      <div className="mt-4 flex justify-end">
-        <Button variant="accent" onClick={handleSave} disabled={saving || students.length === 0}>
-          {saving ? "Menyimpan..." : "Simpan Absensi"}
-        </Button>
-      </div>
     </div>
   );
 }

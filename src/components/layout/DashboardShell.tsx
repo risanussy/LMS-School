@@ -23,11 +23,11 @@ export function DashboardShell({ role, items, title, children }: Props) {
  }, [role]);
 
   return (
-    <div className="flex min-h-screen min-w-full w-max bg-mist lg:w-full lg:min-w-0">
+    <div className="flex min-h-screen w-full bg-mist">
       <Sidebar role={role} items={items} open={open} onClose={() => setOpen(false)} />
-      <div className="flex min-w-full flex-1 flex-col lg:min-w-0">
+      <div className="flex min-w-0 flex-1 flex-col">
         <Topbar role={role} title={title} onMenu={() => setOpen(true)} />
-        <main className="flex-1 px-4 py-6 md:px-6 lg:min-w-0">{children}</main>
+        <main className="min-w-0 flex-1 px-4 py-6 md:px-6">{children}</main>
       </div>
     </div>
   );

@@ -42,6 +42,7 @@ export const guruNav: NavItem[] = [
   { label: "Ujian", href: "/guru/ujian", icon: "solar:document-text-bold-duotone" },
   { label: "Siswa", href: "/guru/siswa", icon: "solar:users-group-rounded-bold-duotone" },
   { label: "Absensi", href: "/guru/absensi", icon: "solar:checklist-minimalistic-bold-duotone" },
+  { label: "Scan QR", href: "/guru/absensi-qr", icon: "solar:qr-code-bold-duotone" },
   { label: "Cuti", href: "/guru/cuti", icon: "solar:calendar-mark-bold-duotone" },
   { label: "Nilai", href: "/guru/nilai", icon: "solar:chart-bold-duotone" },
   { label: "Rapor", href: "/guru/rapor", icon: "solar:diploma-bold-duotone" },
