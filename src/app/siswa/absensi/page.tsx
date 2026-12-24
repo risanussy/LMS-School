@@ -1,2 +1,5 @@
-import { LiveModule } from "@/components/features/LiveModule";
-export default function Page() {return <LiveModule title="Rekap Absensi" endpoint="/siswa/absensi"/>;}
+import { SiswaAttendanceView } from "@/components/features/SiswaAttendanceView";
+
+export default function Page() {
+  return <SiswaAttendanceView />;
+}

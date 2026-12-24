@@ -1,2 +1,5 @@
-import { LiveModule } from "@/components/features/LiveModule";
-export default function Page() {return <LiveModule title="Nilai" endpoint="/grades"/>;}
+import { SiswaGradesView } from "@/components/features/SiswaGradesView";
+
+export default function Page() {
+  return <SiswaGradesView />;
+}
