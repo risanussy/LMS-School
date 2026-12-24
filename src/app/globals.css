@@ -620,3 +620,20 @@ html[data-theme="dark"] .bg-\[\#EDF2F7\] {
   background-color: #0a1428 !important;
   border-color: var(--line) !important;
 }
+
+/* lms-chat-body-v2 */
+html[data-theme="dark"] .lms-chat-body {
+  background-color: #0a1428 !important;
+  background-image: none !important;
+  border-color: var(--line) !important;
+}
+html[data-theme="dark"] .bg-\[\#FFFFFF\],
+html[data-theme="dark"] .bg-\[\#ffffff\],
+html[data-theme="dark"] .bg-\[\#fff\],
+html[data-theme="dark"] .bg-\[\#F9FBFE\],
+html[data-theme="dark"] .bg-\[\#F6F9FD\],
+html[data-theme="dark"] .bg-\[\#F4F7FC\],
+html[data-theme="dark"] .bg-\[\#EDF4FC\] {
+  background-color: #0a1428 !important;
+  border-color: var(--line) !important;
+}

@@ -559,7 +559,7 @@ export function WhatsAppChatManager({
               </div>
 
               {/* Area Bubble Pesan Kronologis */}
-              <div ref={messagesContainerRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 py-4">
+              <div ref={messagesContainerRef} className="min-h-0 lms-chat-body flex-1 space-y-3 overflow-y-auto px-5 py-4">
                 {loadingMessages && messages.length === 0 ? (
                   <p className="py-10 text-center text-xs text-muted">
                     Memuat riwayat percakapan...
