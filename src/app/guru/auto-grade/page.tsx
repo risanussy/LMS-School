@@ -15,19 +15,44 @@ type ResultRow = {
   attempt_id?: string;
   student_id?: string;
   student_name?: string;
+  nis?: string;
   class_name?: string;
   exam_title?: string;
   correct_count?: number;
   total_questions?: number;
   score?: number;
+  passed?: boolean;
   status?: string;
   submitted_at?: string;
+};
+
+type AutoGradeResponse = {
+  exam_id?: string;
+  questions_count?: number;
+  graded_count?: number;
 };
 
 function scoreTone(score: number) {
   if (score >= 85) return "text-success";
   if (score >= 75) return "text-sea";
   return "text-accent-deep";
+}
+
+function statusBadge(status?: string): {
+  label: string;
+  tone: "sea" | "accent" | "success" | "danger" | "muted";
+} {
+  const s = (status || "").toLowerCase();
+  if (s === "auto_graded" || s === "graded") {
+    return { label: "Dinilai Otomatis", tone: "success" };
+  }
+  if (s === "submitted") {
+    return { label: "Perlu Review", tone: "accent" };
+  }
+  if (s === "in_progress") {
+    return { label: "Berlangsung", tone: "muted" };
+  }
+  return { label: status || "Selesai", tone: "sea" };
 }
 
 export default function GuruAutoGradePage() {
@@ -60,10 +85,10 @@ export default function GuruAutoGradePage() {
     };
   }, []);
 
-  async function loadResults(targetId: string) {
+  async function loadResults(targetId: string, keepFeedback = false) {
     if (!targetId) return;
     setLoading(true);
-    setFeedback(null);
+    if (!keepFeedback) setFeedback(null);
     try {
       const list = await fetchChoices<ResultRow>(`/exams/${targetId}/results`);
       setRows(list);
@@ -84,9 +109,22 @@ export default function GuruAutoGradePage() {
     setGrading(true);
     setFeedback(null);
     try {
-      await api(`/exams/${examId}/auto-grade`, { method: "POST", body: JSON.stringify({}) });
-      setFeedback({ type: "ok", text: "Auto-grade selesai dijalankan." });
-      await loadResults(examId);
+      const res = await api<AutoGradeResponse>(`/exams/${examId}/auto-grade`, {
+        method: "POST",
+        body: JSON.stringify({}),
+      });
+      if (res.questions_count === 0) {
+        setFeedback({
+          type: "err",
+          text: `Ujian ini belum memiliki soal — ${res.graded_count ?? 0} pengumpulan tetap bernilai 0.`,
+        });
+      } else {
+        setFeedback({
+          type: "ok",
+          text: `Auto-grade selesai dijalankan (${res.graded_count ?? 0} peserta dinilai dari ${res.questions_count ?? 0} soal).`,
+        });
+      }
+      await loadResults(examId, true);
     } catch (err) {
       setFeedback({ type: "err", text: err instanceof Error ? err.message : "Gagal menjalankan auto-grade" });
     } finally {
@@ -94,7 +132,10 @@ export default function GuruAutoGradePage() {
     }
   }
 
-  const auto = rows.filter((r) => (r.status || "").toLowerCase().includes("auto") || (r.status || "").toLowerCase() === "graded").length;
+  const selectedExamTitle = exams.find((e) => e.id === examId)?.title || "-";
+  const auto = rows.filter(
+    (r) => (r.status || "").toLowerCase().includes("auto") || (r.status || "").toLowerCase() === "graded",
+  ).length;
   const avg = rows.length > 0 ? Math.round(rows.reduce((s, r) => s + Number(r.score ?? 0), 0) / rows.length) : 0;
 
   return (
@@ -164,7 +205,7 @@ export default function GuruAutoGradePage() {
         ) : (
           <DataTable<ResultRow>
             rows={rows}
-            rowKey={(r) => r.attempt_id || r.id || r.student_id || Math.random().toString()}
+            rowKey={(r) => r.attempt_id || r.id || r.student_id || ""}
             columns={[
               {
                 key: "student",
@@ -172,11 +213,15 @@ export default function GuruAutoGradePage() {
                 render: (r) => (
                   <div>
                     <p className="font-medium">{r.student_name || "Siswa"}</p>
-                    <p className="text-xs text-muted">{r.class_name || "-"}</p>
+                    <p className="text-xs text-muted">{r.class_name || (r.nis ? `NIS ${r.nis}` : "-")}</p>
                   </div>
                 ),
               },
-              { key: "exam", header: "Ujian", render: (r) => <span className="text-muted">{r.exam_title || "-"}</span> },
+              {
+                key: "exam",
+                header: "Ujian",
+                render: (r) => <span className="text-muted">{r.exam_title || selectedExamTitle}</span>,
+              },
               {
                 key: "submitted",
                 header: "Dikumpulkan",
@@ -186,7 +231,7 @@ export default function GuruAutoGradePage() {
                 key: "correct",
                 header: "Benar",
                 render: (r) => (
-                  <span>
+                  <span className="tabular-nums">
                     {r.correct_count ?? 0}/{r.total_questions ?? 0}
                   </span>
                 ),
@@ -195,7 +240,7 @@ export default function GuruAutoGradePage() {
                 key: "score",
                 header: "Skor Otomatis",
                 render: (r) => (
-                  <span className={`font-display text-lg font-semibold ${scoreTone(Number(r.score ?? 0))}`}>
+                  <span className={`font-display text-lg font-semibold tabular-nums ${scoreTone(Number(r.score ?? 0))}`}>
                     {r.score ?? 0}
                   </span>
                 ),
@@ -203,7 +248,19 @@ export default function GuruAutoGradePage() {
               {
                 key: "status",
                 header: "Status",
-                render: (r) => <Badge tone="sea">{r.status || "Selesai"}</Badge>,
+                render: (r) => {
+                  const st = statusBadge(r.status);
+                  return (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Badge tone={st.tone}>{st.label}</Badge>
+                      {typeof r.passed === "boolean" && (r.status || "").toLowerCase() !== "in_progress" ? (
+                        <Badge tone={r.passed ? "success" : "danger"}>
+                          {r.passed ? "Lulus" : "Belum Lulus"}
+                        </Badge>
+                      ) : null}
+                    </div>
+                  );
+                },
               },
             ]}
           />
