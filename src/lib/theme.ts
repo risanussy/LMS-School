@@ -4,6 +4,8 @@ export const STORAGE_THEME = "lms_theme";
 export const LEGACY_STORAGE_THEME = "lms_admin_theme";
 export const THEME_EVENT = "lms-theme-change";
 
+const DASHBOARD_PREFIXES = ["/admin", "/guru", "/siswa", "/orang-tua"];
+
 const INLINE_VARS = [
   "--mist",
   "--surface",
@@ -21,6 +23,13 @@ const INLINE_VARS = [
   "--danger",
   "--warning",
 ];
+
+export function isDashboardRoute(pathname?: string | null): boolean {
+  if (!pathname) return false;
+  return DASHBOARD_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
 
 export function readStoredTheme(): ThemeMode {
   if (typeof window === "undefined") return "light";

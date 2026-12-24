@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Manrope } from "next/font/google";
+import { ThemeRouteSync } from "@/components/ui/ThemeRouteSync";
 import "./globals.css";
 
 const display = Fraunces({
@@ -31,16 +32,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){var w=window.screen.width||window.innerWidth;var m=document.querySelector('meta[name="viewport"]');if(!m){m=document.createElement('meta');m.name='viewport';document.head.appendChild(m);}if(w>0&&w<768){var s=Math.max(0.45,Math.min(1,+(w/700).toFixed(3)));m.setAttribute('content','width=700, initial-scale='+s);}else{m.setAttribute('content','width=device-width, initial-scale=1');}})();`,
+            __html:
+              "(function(){var w=window.screen.width||window.innerWidth;var m=document.querySelector('meta[name=\"viewport\"]');if(!m){m=document.createElement('meta');m.name='viewport';document.head.appendChild(m);}if(w>0&&w<768){var s=Math.max(0.45,Math.min(1,+(w/700).toFixed(3)));m.setAttribute('content','width=700, initial-scale='+s);}else{m.setAttribute('content','width=device-width, initial-scale=1');}})();",
           }}
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('lms_theme')||localStorage.getItem('lms_admin_theme');if(t==='dark'||t==='light'){document.documentElement.dataset.theme=t;}}catch(e){}})();`,
+            __html:
+              "(function(){try{var p=location.pathname||'';var isDash=/^\\/(admin|guru|siswa|orang-tua)(\\/|$)/.test(p);var t=localStorage.getItem('lms_theme')||localStorage.getItem('lms_admin_theme');document.documentElement.dataset.theme=isDash&&t==='dark'?'dark':'light';}catch(e){}})();",
           }}
         />
       </head>
-      <body suppressHydrationWarning className="min-h-full antialiased">{children}</body>
+      <body suppressHydrationWarning className="min-h-full antialiased">
+        <ThemeRouteSync />
+        {children}
+      </body>
     </html>
   );
 }
