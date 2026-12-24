@@ -1,5 +1,7 @@
 import type { NavItem, Role } from "./types";
 
+export const QUICK_SEARCH_EVENT = "lms-open-quick-search";
+
 export const roleLabels: Record<Role, string> = {
   admin: "Admin Sekolah",
   guru: "Guru",
@@ -84,3 +86,138 @@ export const navByRole: Record<Role, NavItem[]> = {
   siswa: siswaNav,
   "orang-tua": parentNav,
 };
+
+type CategoryDef = {
+  key: string;
+  label: { id: string; en: string };
+  hrefs: string[];
+};
+
+const navCategoriesByRole: Record<Role, CategoryDef[]> = {
+  admin: [
+    { key: "main", label: { id: "Utama", en: "Main" }, hrefs: ["/admin"] },
+    {
+      key: "master",
+      label: { id: "Data Master", en: "Master Data" },
+      hrefs: ["/admin/siswa", "/admin/guru", "/admin/orang-tua", "/admin/kelas", "/admin/mapel"],
+    },
+    {
+      key: "academic",
+      label: { id: "Akademik & Presensi", en: "Academics & Attendance" },
+      hrefs: ["/admin/absensi", "/admin/absensi-qr", "/admin/ujian", "/admin/bank-soal"],
+    },
+    {
+      key: "operations",
+      label: { id: "Operasional & Info", en: "Operations & Info" },
+      hrefs: ["/admin/keuangan", "/admin/cuti", "/admin/berita", "/admin/pengumuman", "/admin/laporan"],
+    },
+    {
+      key: "system",
+      label: { id: "Sistem", en: "System" },
+      hrefs: ["/admin/multi-sekolah", "/admin/integrasi", "/admin/pengaturan"],
+    },
+  ],
+  guru: [
+    { key: "main", label: { id: "Utama", en: "Main" }, hrefs: ["/guru"] },
+    {
+      key: "learning",
+      label: { id: "Pembelajaran & Ujian", en: "Learning & Exams" },
+      hrefs: ["/guru/materi", "/guru/tugas", "/guru/ujian", "/guru/bank-soal", "/guru/auto-grade"],
+    },
+    {
+      key: "grading",
+      label: { id: "Kelas & Penilaian", en: "Class & Grading" },
+      hrefs: ["/guru/siswa", "/guru/absensi", "/guru/absensi-qr", "/guru/nilai", "/guru/rapor"],
+    },
+    {
+      key: "operations",
+      label: { id: "Operasional & Komunikasi", en: "Operations & Comms" },
+      hrefs: ["/guru/cuti", "/guru/pesan"],
+    },
+    {
+      key: "system",
+      label: { id: "Sistem", en: "System" },
+      hrefs: ["/guru/pengaturan"],
+    },
+  ],
+  siswa: [
+    { key: "main", label: { id: "Utama", en: "Main" }, hrefs: ["/siswa"] },
+    {
+      key: "learning",
+      label: { id: "Pembelajaran", en: "Learning" },
+      hrefs: ["/siswa/jadwal", "/siswa/materi", "/siswa/tugas", "/siswa/ujian"],
+    },
+    {
+      key: "progress",
+      label: { id: "Presensi & Nilai", en: "Attendance & Grades" },
+      hrefs: ["/siswa/absensi", "/siswa/absensi-qr", "/siswa/nilai", "/siswa/rapor"],
+    },
+    {
+      key: "system",
+      label: { id: "Sistem", en: "System" },
+      hrefs: ["/siswa/pengaturan"],
+    },
+  ],
+  "orang-tua": [
+    { key: "main", label: { id: "Utama", en: "Main" }, hrefs: ["/orang-tua"] },
+    {
+      key: "monitoring",
+      label: { id: "Pantau Anak", en: "Student Monitoring" },
+      hrefs: [
+        "/orang-tua/akademik",
+        "/orang-tua/absensi",
+        "/orang-tua/tugas",
+        "/orang-tua/ujian",
+        "/orang-tua/rapor",
+        "/orang-tua/live",
+      ],
+    },
+    {
+      key: "finance",
+      label: { id: "Keuangan & Komunikasi", en: "Finance & Comms" },
+      hrefs: ["/orang-tua/keuangan", "/orang-tua/pesan"],
+    },
+    {
+      key: "system",
+      label: { id: "Sistem", en: "System" },
+      hrefs: ["/orang-tua/pengaturan"],
+    },
+  ],
+};
+
+export type NavCategoryGroup = {
+  key: string;
+  label: { id: string; en: string };
+  items: NavItem[];
+};
+
+export function groupNavItems(role: Role, items: NavItem[]): NavCategoryGroup[] {
+  const byHref = new Map(items.map((item) => [item.href, item]));
+  const used = new Set<string>();
+  const groups: NavCategoryGroup[] = [];
+
+  for (const def of navCategoriesByRole[role]) {
+    const matched: NavItem[] = [];
+    for (const href of def.hrefs) {
+      const found = byHref.get(href);
+      if (found) {
+        matched.push(found);
+        used.add(href);
+      }
+    }
+    if (matched.length > 0) {
+      groups.push({ key: def.key, label: def.label, items: matched });
+    }
+  }
+
+  const leftover = items.filter((item) => !used.has(item.href));
+  if (leftover.length > 0) {
+    groups.push({
+      key: "other",
+      label: { id: "Lainnya", en: "Other" },
+      items: leftover,
+    });
+  }
+
+  return groups;
+}

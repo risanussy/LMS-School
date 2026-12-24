@@ -12,7 +12,7 @@ import {
 } from "@/lib/theme";
 
 type Props = {
-  variant?: "sidebar" | "panel";
+  variant?: "sidebar" | "topbar" | "panel";
 };
 
 export function ThemeToggle({ variant = "panel" }: Props) {
@@ -52,6 +52,45 @@ export function ThemeToggle({ variant = "panel" }: Props) {
   function select(mode: ThemeMode) {
     setTheme(mode);
     saveAndApplyTheme(mode);
+  }
+
+  if (variant === "topbar") {
+    return (
+      <div
+        role="group"
+        aria-label={dict.theme.title}
+        className="lms-topbar-theme-pill inline-flex items-center gap-0.5 rounded-xl border border-white/25 bg-white/15 p-1"
+      >
+        <button
+          type="button"
+          onClick={() => select("light")}
+          title={dict.theme.light}
+          aria-label={dict.theme.light}
+          aria-pressed={theme === "light"}
+          className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition ${
+            theme === "light"
+              ? "lms-topbar-theme-btn-active bg-white text-[#126AC8] shadow-sm"
+              : "lms-topbar-theme-btn text-white/75 hover:bg-white/10 hover:text-white"
+          }`}
+        >
+          <Icon icon="solar:sun-2-bold-duotone" width={18} height={18} />
+        </button>
+        <button
+          type="button"
+          onClick={() => select("dark")}
+          title={dict.theme.dark}
+          aria-label={dict.theme.dark}
+          aria-pressed={theme === "dark"}
+          className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition ${
+            theme === "dark"
+              ? "lms-topbar-theme-btn-active bg-[#2563eb] text-white shadow-sm"
+              : "lms-topbar-theme-btn text-white/75 hover:bg-white/10 hover:text-white"
+          }`}
+        >
+          <Icon icon="solar:moon-bold-duotone" width={18} height={18} />
+        </button>
+      </div>
+    );
   }
 
   if (variant === "sidebar") {

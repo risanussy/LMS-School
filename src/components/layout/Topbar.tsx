@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { API_URL, api, fetchChoices } from "@/lib/api";
 import { Icon } from "@/components/ui/Icon";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useLanguage } from "@/components/ui/LanguageProvider";
 import { navLabels, type Language } from "@/lib/i18n";
-import { navByRole } from "@/lib/navigation";
+import { navByRole, QUICK_SEARCH_EVENT } from "@/lib/navigation";
 import type { Role } from "@/lib/types";
 
 type Props = {
@@ -157,8 +158,15 @@ export function Topbar({ role, onMenu }: Props) {
         setSearchOpen(false);
       }
     }
+    function onOpenSearch() {
+      setSearchOpen(true);
+    }
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener(QUICK_SEARCH_EVENT, onOpenSearch);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener(QUICK_SEARCH_EVENT, onOpenSearch);
+    };
   }, []);
 
   useEffect(() => {
@@ -419,18 +427,7 @@ export function Topbar({ role, onMenu }: Props) {
         </div>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <button
-            type="button"
-            onClick={() => setSearchOpen(true)}
-            className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-white/25 bg-white/15 px-3 py-2 text-sm text-white/90 transition hover:bg-white/25"
-            aria-label={dict.topbar.quickSearchAria}
-          >
-            <Icon icon="solar:magnifer-linear" width={18} height={18} />
-            <span className="hidden md:inline">{dict.topbar.quickSearch}</span>
-            <kbd className="hidden rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold text-white/90 lg:inline">
-              Ctrl K
-            </kbd>
-          </button>
+          <ThemeToggle variant="topbar" />
 
           <button
             type="button"

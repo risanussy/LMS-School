@@ -560,3 +560,45 @@ html[data-theme="dark"] .lms-hero-cta:hover {
   background-color: #1d4ed8 !important;
   color: #ffffff !important;
 }
+
+/* lms-nav-layout-v2 */
+html[data-theme="dark"] .lms-sidebar-search {
+  background-color: #070f1e !important;
+  border-color: var(--line) !important;
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .lms-sidebar-search:hover {
+  background-color: #172b4d !important;
+  border-color: rgba(96, 165, 250, 0.35) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .lms-sidebar-search-kbd {
+  background-color: #1e355b !important;
+  border-color: transparent !important;
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .lms-sidebar-cat {
+  color: #64748b !important;
+}
+
+html[data-theme="dark"] .lms-topbar-theme-pill {
+  background-color: #070f1e !important;
+  border-color: var(--line) !important;
+}
+
+html[data-theme="dark"] .lms-topbar-theme-btn {
+  color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .lms-topbar-theme-btn:hover {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .lms-topbar-theme-btn-active {
+  background-color: #2563eb !important;
+  color: #ffffff !important;
+}
