@@ -39,7 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "(function(){try{var p=location.pathname||'';var isDash=/^\\/(admin|guru|siswa|orang-tua)(\\/|$)/.test(p);var t=localStorage.getItem('lms_theme')||localStorage.getItem('lms_admin_theme');document.documentElement.dataset.theme=isDash&&t==='dark'?'dark':'light';}catch(e){}})();",
+              "(function(){try{var t=localStorage.getItem('lms_theme')||localStorage.getItem('lms_admin_theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light';}catch(e){}})();",
           }}
         />
       </head>

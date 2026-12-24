@@ -19,7 +19,7 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#126AC8]/12 bg-white/95 text-[#0F2942] backdrop-blur">
+    <header className="lms-pub-header sticky top-0 z-50 border-b border-[#126AC8]/12 bg-white/95 text-[#0F2942] backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:px-6">
         <Link href="/" className="flex items-center gap-3 text-ink">
           <img src="/ion%20edu.png" alt="ION EDU" className="h-9 w-9 shrink-0 object-contain" />
@@ -38,7 +38,7 @@ export function SiteHeader() {
           <Button
             href="/login"
             variant="ghost"
-            className="!text-[#126AC8] hover:!bg-[#EAF3FD] hover:!text-[#0A3D75]"
+            className="lms-pub-ghost-btn !text-[#126AC8] hover:!bg-[#EAF3FD] hover:!text-[#0A3D75]"
           >
             Masuk
           </Button>

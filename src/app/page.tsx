@@ -104,7 +104,7 @@ const roles = [
 export default function HomePage() {
   return (
     <div className="bg-mist text-[#0F2942]">
-            <section className="relative overflow-hidden bg-gradient-to-br from-[#0A4F99] via-[#126AC8] to-[#2580E8] text-white lg:min-h-[88svh]">
+            <section className="lms-hero relative overflow-hidden bg-gradient-to-br from-[#0A4F99] via-[#126AC8] to-[#2580E8] text-white lg:min-h-[88svh]">
         <div className="pointer-events-none mesh absolute inset-0 opacity-40" />
         <LandingNav />
 
@@ -119,7 +119,7 @@ export default function HomePage() {
               rumah orang tua.
             </p>
             <div className="animate-rise delay-3 mt-8 flex flex-wrap gap-3.5">
-              <Button href="/login" variant="accent" className="h-12 px-6 text-base bg-white !text-[#126AC8] hover:!bg-[#EAF3FD] hover:!text-[#0A3D75] md:h-11 md:px-5 md:text-sm">
+              <Button href="/login" variant="accent" className="lms-hero-cta h-12 px-6 text-base bg-white !text-[#126AC8] hover:!bg-[#EAF3FD] hover:!text-[#0A3D75] md:h-11 md:px-5 md:text-sm">
                 Masuk ke Demo
                 <Icon icon="solar:arrow-right-linear" width={20} height={20} />
               </Button>
@@ -162,7 +162,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="kegiatan" className="border-t border-line bg-white text-[#0F2942] border border-[#126AC8]/15">
+      <section id="kegiatan" className="lms-section-alt border-t border-line bg-white text-[#0F2942] border border-[#126AC8]/15">
         <div className="mx-auto max-w-6xl px-4 py-20 md:px-6">
           <div className="max-w-2xl">
             <p className="text-sm uppercase tracking-[0.2em] text-[#126AC8]">Kegiatan sekolah</p>
@@ -231,7 +231,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="peran" className="border-y border-line bg-foam/60">
+      <section id="peran" className="lms-section-alt border-y border-line bg-foam/60">
         <div className="mx-auto max-w-6xl px-4 py-20 md:px-6">
           <div className="max-w-2xl">
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#126AC8]">Peran pengguna</p>
@@ -274,7 +274,7 @@ export default function HomePage() {
               </Button>
             </div>
           </div>
-          <div className="rounded-[2rem] bg-[#126AC8] p-8 text-white">
+          <div className="lms-alur-card rounded-[2rem] bg-[#126AC8] p-8 text-white">
             <ul className="space-y-5 text-sm text-white/80">
               <li className="flex gap-3">
                 <Icon icon="solar:check-circle-bold" className="mt-0.5 text-[#126AC8]" width={20} height={20} />
@@ -297,7 +297,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="solusi" className="border-t border-line bg-white text-[#0F2942] border border-[#126AC8]/15">
+      <section id="solusi" className="lms-section-alt border-t border-line bg-white text-[#0F2942] border border-[#126AC8]/15">
         <div className="mx-auto max-w-6xl px-4 py-20 md:px-6">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div className="max-w-2xl">
@@ -322,7 +322,7 @@ export default function HomePage() {
             {solusi.map((item) => (
                 <article
                   key={item.title}
-                  className="rounded-3xl border border-[#126AC8]/15 bg-[#F7FAFE] p-6 transition hover:border-[#126AC8]/35 hover:bg-white hover:shadow-[var(--shadow)]"
+                  className="lms-solusi-card rounded-3xl border border-[#126AC8]/15 bg-[#F7FAFE] p-6 transition hover:border-[#126AC8]/35 hover:bg-white hover:shadow-[var(--shadow)]"
                 >
                   <div className="mb-4 inline-flex rounded-2xl bg-[#EAF3FC] p-3 text-[#126AC8]">
                     <Icon icon={item.icon} width={26} height={26} />
@@ -334,7 +334,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-      <footer className="border-t border-line bg-white text-[#0F2942]">
+      <footer className="lms-pub-footer border-t border-line bg-white text-[#0F2942]">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 md:flex-row md:items-center md:justify-between md:px-6">
           <div className="flex items-center gap-3">
             <img

@@ -9,12 +9,12 @@ export function LandingNav() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="bg-white border-b border-[#126AC8]/12 text-[#0F2942] absolute inset-x-0 top-0 z-50">
+    <header className="lms-pub-header bg-white border-b border-[#126AC8]/12 text-[#0F2942] absolute inset-x-0 top-0 z-50">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 md:px-6">
         <Link href="/" className="flex items-center gap-3 text-[#0F2942]">
           <img src="/ion%20edu.png" alt="ION EDU" className="h-10 w-10 shrink-0 object-contain" /><span className="font-display text-xl font-bold tracking-tight text-[#0F2942]">ION EDU</span></Link>
 
-        <nav className="hidden items-center gap-6 text-sm text-[#0F2942]/80 lg:flex">
+        <nav className="lms-pub-nav hidden items-center gap-6 text-sm text-[#0F2942]/80 lg:flex">
           <a href="#fitur" className="hover:text-[#0F2942]">
             Fitur
           </a>
@@ -42,7 +42,7 @@ export function LandingNav() {
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
-          <Button href="/login" variant="ghost" className="text-[#0F2942] hover:!bg-[#EAF3FD] hover:!bg-[#EAF3FD] hover:!text-[#0A3D75]">
+          <Button href="/login" variant="ghost" className="lms-pub-ghost-btn text-[#0F2942] hover:!bg-[#EAF3FD] hover:!text-[#0A3D75]">
             Masuk
           </Button>
           <Button href="/login" variant="accent">
@@ -52,7 +52,7 @@ export function LandingNav() {
 
         <button
           type="button"
-          className="rounded-xl bg-white/10 p-2 text-[#0F2942] lg:hidden"
+          className="lms-pub-menu-btn rounded-xl bg-white/10 p-2 text-[#0F2942] lg:hidden"
           onClick={() => setOpen((v) => !v)}
           aria-label="Menu"
         >
@@ -61,7 +61,7 @@ export function LandingNav() {
       </div>
 
       {open ? (
-        <div className="mx-4 rounded-2xl border border-white/10 bg-white/95 p-4 text-[#0F2942] backdrop-blur lg:hidden">
+        <div className="lms-pub-drawer mx-4 rounded-2xl border border-white/10 bg-white/95 p-4 text-[#0F2942] backdrop-blur lg:hidden">
           <div className="flex flex-col gap-3.5 text-base font-medium">
             <a href="#fitur" onClick={() => setOpen(false)}>
               Fitur
