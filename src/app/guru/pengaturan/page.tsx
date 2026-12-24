@@ -1,10 +1,12 @@
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SettingsForm } from "@/components/ui/SettingsForm";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
-export default function GuruPengaturanPage() {
+export default function PengaturanPage() {
   return (
-    <div>
-      <PageHeader title="Pengaturan" description="Perbarui profil dan keamanan akun guru Anda." />
+    <div className="space-y-6">
+      <PageHeader title="Pengaturan" description="Perbarui profil, tema, dan keamanan akun guru Anda." />
+      <ThemeToggle variant="panel" />
       <SettingsForm roleLabel="Guru" />
     </div>
   );

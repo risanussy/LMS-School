@@ -1,14 +1,14 @@
+import { AdminSettingsPanel } from "@/components/features/AdminSettingsPanel";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { SettingsForm } from "@/components/ui/SettingsForm";
 
 export default function AdminPengaturanPage() {
   return (
     <>
       <PageHeader
         title="Pengaturan"
-        description="Kelola profil dan keamanan akun Admin Sekolah."
+        description="Kelola profil, tema tampilan (Terang/Gelap), serta RBAC, role, dan permission."
       />
-      <SettingsForm roleLabel="Admin Sekolah" />
+      <AdminSettingsPanel />
     </>
   );
 }

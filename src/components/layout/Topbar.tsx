@@ -382,7 +382,7 @@ export function Topbar({ role, onMenu }: Props) {
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex h-20 w-full items-center justify-between border-b border-[#0E55A1] bg-[#126AC8] px-4 text-white md:px-6">
+      <header className="lms-topbar sticky top-0 z-30 flex h-20 w-full items-center justify-between border-b border-[#0E55A1] bg-[#126AC8] px-4 text-white md:px-6">
         <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
@@ -437,7 +437,7 @@ export function Topbar({ role, onMenu }: Props) {
             title="Lihat profil akun"
             className="flex items-center gap-2 rounded-xl bg-white/15 px-2.5 py-1.5 text-white transition hover:bg-white/25"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-xs font-semibold text-[#126AC8]">
+            <span className="lms-topbar-avatar flex h-8 w-8 items-center justify-center rounded-full bg-white text-xs font-semibold text-[#126AC8]">
               {initials}
             </span>
             <div className="hidden sm:block">

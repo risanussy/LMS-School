@@ -52,6 +52,7 @@ type RecentAssignment = {
   due_date?: string | null;
   submitted_count?: number;
   total_students?: number;
+  status?: string;
 };
 
 type GuruDashboardPayload = {
@@ -294,16 +295,32 @@ export function GuruDashboardView() {
                       href={`/guru/tugas/${a.id}`}
                       className="flex flex-wrap items-center justify-between gap-2 py-3 transition hover:text-[#126AC8]"
                     >
-                      <div>
-                        <p className="font-semibold text-ink">{a.title}</p>
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-ink">{a.title}</p>
                         <p className="text-xs text-muted">
                           {a.class_name || "-"}
+                          {a.subject_name ? ` · ${a.subject_name}` : ""}
                           {a.due_date ? ` · Tenggat ${formatDate(a.due_date)}` : ""}
                         </p>
                       </div>
-                      <Badge tone="sea">
-                        {a.submitted_count ?? 0}/{a.total_students ?? 0}
-                      </Badge>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        {a.status ? (
+                          <Badge
+                            tone={
+                              a.status.toLowerCase() === "terlambat"
+                                ? "danger"
+                                : a.status.toLowerCase() === "selesai"
+                                  ? "success"
+                                  : "muted"
+                            }
+                          >
+                            {a.status}
+                          </Badge>
+                        ) : null}
+                        <Badge tone="sea">
+                          {a.submitted_count ?? 0}/{a.total_students ?? 0}
+                        </Badge>
+                      </div>
                     </Link>
                   ))}
                 </div>

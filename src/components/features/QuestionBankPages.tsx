@@ -869,7 +869,7 @@ export function QuestionBankDetailPage({ basePath }: { basePath: string }) {
             ) : null}
           </div>
           <p className="mt-0.5 text-sm text-muted">
-            Kelola butir soal di dalam paket melalui tambah manual atau impor file Excel.
+            Kelola butir soal di dalam paket melalui input manual atau impor file Excel.
           </p>
         </div>
 
@@ -893,8 +893,8 @@ export function QuestionBankDetailPage({ basePath }: { basePath: string }) {
         </div>
       </div>
 
-      {/* Info Summary (Kode/ID hanya tampil di halaman Detail) */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {/* Info Summary */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="soft-panel rounded-2xl px-4 py-3.5">
           <p className="text-xs font-medium text-muted">Jumlah Soal</p>
           <p className="mt-1 font-display text-2xl font-bold text-[#126AC8] tabular-nums">
@@ -912,16 +912,6 @@ export function QuestionBankDetailPage({ basePath }: { basePath: string }) {
           <p className="mt-1 font-display text-lg font-bold text-ink">
             {bank ? difficultyLabel(bank.difficulty ?? bank.level) : "—"}
           </p>
-        </div>
-        <div className="soft-panel rounded-2xl px-4 py-3.5">
-          <p className="text-xs font-medium text-muted">Kode Paket</p>
-          <p
-            title={bankId}
-            className="mt-1 truncate font-mono text-xs font-semibold text-ink"
-          >
-            {bankId ? bankId.slice(0, 8).toUpperCase() : "—"}
-          </p>
-          <p className="mt-0.5 truncate font-mono text-[10px] text-muted">{bankId}</p>
         </div>
       </div>
 
@@ -963,7 +953,7 @@ export function QuestionBankDetailPage({ basePath }: { basePath: string }) {
                   : "bg-[#EAF3FD] text-[#126AC8] hover:bg-[#126AC8] hover:text-white"
               }`}
             >
-              + Tambah Manual
+              + Input Manual
             </button>
           </div>
         </div>
@@ -1196,7 +1186,7 @@ export function QuestionBankDetailPage({ basePath }: { basePath: string }) {
         ) : visibleQuestions.length === 0 ? (
           <p className="rounded-xl border border-dashed border-line py-8 text-center text-xs text-muted">
             {questions.length === 0
-              ? "Paket ini belum memiliki butir soal. Upload Excel atau tambah manual di atas."
+              ? "Paket ini belum memiliki butir soal. Upload Excel atau input manual di atas."
               : "Tidak ada soal yang cocok dengan kata kunci pencarian."}
           </p>
         ) : (
