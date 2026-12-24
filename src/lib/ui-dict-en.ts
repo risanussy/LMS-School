@@ -1,4 +1,9 @@
 export const UI_EXACT_EN: Record<string, string> = {
+  "Komunikasi langsung dengan guru sekolah.": "Direct communication with school teachers.",
+  "Komunikasi langsung dengan orang tua siswa.": "Direct communication with student parents.",
+  "Chat Baru": "New Chat",
+  "+ Chat Baru": "+ New Chat",
+  "Guru Sekolah": "School Teacher",
   "Admin Sekolah": "School Admin",
   "Super Admin": "Super Admin",
   "Guru": "Teacher",

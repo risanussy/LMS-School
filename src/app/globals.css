@@ -602,3 +602,21 @@ html[data-theme="dark"] .lms-topbar-theme-btn-active {
   background-color: #2563eb !important;
   color: #ffffff !important;
 }
+
+/* lms-chat-dark-fix */
+html[data-theme="dark"] .bg-slate-50,
+html[data-theme="dark"] .bg-slate-50\/50,
+html[data-theme="dark"] .bg-slate-50\/70,
+html[data-theme="dark"] .bg-gray-50,
+html[data-theme="dark"] .bg-zinc-50,
+html[data-theme="dark"] .bg-\[\#F8FAFC\],
+html[data-theme="dark"] .bg-\[\#F7FAFC\],
+html[data-theme="dark"] .bg-\[\#F5F9FF\],
+html[data-theme="dark"] .bg-\[\#F4F8FD\],
+html[data-theme="dark"] .bg-\[\#F2F6FB\],
+html[data-theme="dark"] .bg-\[\#F0F5FA\],
+html[data-theme="dark"] .bg-\[\#EEF4FB\],
+html[data-theme="dark"] .bg-\[\#EDF2F7\] {
+  background-color: #0a1428 !important;
+  border-color: var(--line) !important;
+}
