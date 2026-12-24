@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { SettingsForm } from "@/components/ui/SettingsForm";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { LanguageToggle } from "@/components/ui/LanguageToggle";
 
 type TabKey = "profil" | "tema" | "rbac";
 
@@ -184,7 +185,12 @@ export function AdminSettingsPanel() {
       ) : null}
 
       {tab === "profil" ? <SettingsForm roleLabel="Admin Sekolah" /> : null}
-      {tab === "tema" ? <ThemeToggle variant="panel" /> : null}
+      {tab === "tema" ? (
+        <div className="space-y-6">
+          <ThemeToggle variant="panel" />
+          <LanguageToggle variant="panel" />
+        </div>
+      ) : null}
 
       {tab === "rbac" ? (
         <div className="space-y-6">

@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { AutoI18n } from "@/components/ui/AutoI18n";
 import {
   applyLangToDom,
   LANG_EVENT,
@@ -76,7 +77,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   );
 
   return (
-    <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>
+    <LanguageContext.Provider value={value}>
+      <AutoI18n />
+      {children}
+    </LanguageContext.Provider>
   );
 }
 
