@@ -36,7 +36,7 @@ export function SiteHeader() {
           <Button
             href="/login"
             variant="ghost"
-            className="lms-pub-ghost-btn !text-[#126AC8] hover:!bg-[#EAF3FD] hover:!text-[#0A3D75]"
+            className="lms-pub-ghost-btn text-[#126AC8] hover:bg-[#EAF3FD] hover:text-[#0A3D75]"
           >
             Masuk
           </Button>

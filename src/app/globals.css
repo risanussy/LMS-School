@@ -524,13 +524,38 @@ html[data-theme="dark"] textarea::placeholder {
 }
 
 /* lms-hero-cta-fix */
+html:not([data-theme="dark"]) a.lms-hero-cta,
+html:not([data-theme="dark"]) button.lms-hero-cta,
+html:not([data-theme="dark"]) .lms-hero-cta {
+  background-color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  color: #126ac8 !important;
+}
+html:not([data-theme="dark"]) a.lms-hero-cta *,
+html:not([data-theme="dark"]) button.lms-hero-cta *,
+html:not([data-theme="dark"]) .lms-hero-cta * {
+  color: #126ac8 !important;
+}
+html:not([data-theme="dark"]) a.lms-hero-cta:hover,
+html:not([data-theme="dark"]) button.lms-hero-cta:hover,
+html:not([data-theme="dark"]) .lms-hero-cta:hover {
+  background-color: #eaf3fd !important;
+  color: #0a3d75 !important;
+}
 html[data-theme="dark"] a.lms-hero-cta,
+html[data-theme="dark"] button.lms-hero-cta,
 html[data-theme="dark"] .lms-hero-cta {
   background-color: #2563eb !important;
   border: 1px solid rgba(96, 165, 250, 0.45) !important;
   color: #ffffff !important;
 }
+html[data-theme="dark"] a.lms-hero-cta *,
+html[data-theme="dark"] button.lms-hero-cta *,
+html[data-theme="dark"] .lms-hero-cta * {
+  color: #ffffff !important;
+}
 html[data-theme="dark"] a.lms-hero-cta:hover,
+html[data-theme="dark"] button.lms-hero-cta:hover,
 html[data-theme="dark"] .lms-hero-cta:hover {
   background-color: #1d4ed8 !important;
   color: #ffffff !important;

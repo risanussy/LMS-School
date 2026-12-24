@@ -67,7 +67,7 @@ export function HomePageClient() {
               <Button
                 href="/login"
                 variant="accent"
-                className="lms-hero-cta h-12 px-6 text-base bg-white !text-[#126AC8] hover:!bg-[#EAF3FD] hover:!text-[#0A3D75] md:h-11 md:px-5 md:text-sm"
+                className="lms-hero-cta h-12 px-6 text-base md:h-11 md:px-5 md:text-sm"
               >
                 {h.heroCta}
                 <Icon icon="solar:arrow-right-linear" width={20} height={20} />
