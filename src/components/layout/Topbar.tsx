@@ -89,7 +89,7 @@ function audienceLabel(raw?: string): string {
   return raw || "Semua";
 }
 
-export function Topbar({ role, title = "Dashboard", onMenu }: Props) {
+export function Topbar({ role, onMenu }: Props) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [userId, setUserId] = useState("");
@@ -393,10 +393,9 @@ export function Topbar({ role, title = "Dashboard", onMenu }: Props) {
             <Icon icon="solar:hamburger-menu-linear" width={22} height={22} />
           </button>
           <div>
-            <p className="text-xs uppercase tracking-[0.18em] text-white/80">
+            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-white/95">
               {roleLabels[role]}
             </p>
-            <h2 className="truncate font-display text-lg font-semibold text-white">{title}</h2>
           </div>
         </div>
 
