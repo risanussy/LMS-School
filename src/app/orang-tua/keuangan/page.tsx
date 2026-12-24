@@ -169,11 +169,11 @@ export default function ParentFinancePage() {
                 role="radio"
                 aria-checked={selected}
                 onClick={() => setMethod(m.id)}
-                className={`flex items-start gap-3 rounded-xl p-4 text-left transition ${
-                  selected ? "bg-foam ring-2 ring-sea" : "bg-foam/50 hover:bg-[#126AC8] hover:text-white"
+                className={`group flex items-start gap-3 rounded-xl p-4 text-left transition ${
+                  selected ? "bg-[#EAF3FD] ring-2 ring-[#126AC8]" : "bg-foam/60 ring-1 ring-line/60 hover:bg-[#EAF3FD] hover:ring-[#126AC8]/40"
                 }`}
               >
-                <div className={`rounded-xl p-2 ${selected ? "bg-[#126AC8] text-white shadow-xs" : "bg-[#EAF3FD] text-[#126AC8] hover:bg-[#126AC8] hover:text-white"}`}>
+                <div className={`rounded-xl p-2 transition ${selected ? "bg-[#126AC8] text-white shadow-xs" : "bg-[#EAF3FD] text-[#126AC8] group-hover:bg-[#126AC8] group-hover:text-white"}`}>
                   <Icon icon={m.icon} width={20} height={20} />
                 </div>
                 <div className="min-w-0 flex-1">

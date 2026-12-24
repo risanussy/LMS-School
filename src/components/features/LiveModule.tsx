@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import type { Column } from "@/components/ui/DataTable";
+import { PaginatedTable } from "@/components/ui/PaginatedTable";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { api } from "@/lib/api";
@@ -109,7 +111,150 @@ function hidden(key: string) {
   );
 }
 
-function Render({ value }: { value: Value }) {
+type LiveKeyedRow = {
+  _rk: string;
+  data: Record<string, Value>;
+};
+
+function LiveArrayTable({
+  rows,
+  keys,
+  compact = false,
+}: {
+  rows: Record<string, Value>[];
+  keys: string[];
+  compact?: boolean;
+}) {
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+
+  const keyedRows = useMemo<LiveKeyedRow[]>(
+    () =>
+      rows.map((data, idx) => {
+        const rawId = data.id;
+        const idStr =
+          typeof rawId === "string" || typeof rawId === "number"
+            ? String(rawId).trim()
+            : "";
+        return { _rk: idStr ? `${idStr}-${idx}` : `row-${idx}`, data };
+      }),
+    [rows],
+  );
+
+  const hasStatus = keys.includes("status");
+  const statusOptions = useMemo(() => {
+    if (!hasStatus) return [];
+    const set = new Set<string>();
+    for (const item of keyedRows) {
+      const raw = item.data.status;
+      if (typeof raw === "string" && raw.trim()) set.add(raw.trim());
+    }
+    return Array.from(set).sort();
+  }, [hasStatus, keyedRows]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return keyedRows.filter((item) => {
+      if (statusFilter) {
+        const st =
+          typeof item.data.status === "string" ? item.data.status.trim() : "";
+        if (st !== statusFilter) return false;
+      }
+      if (!q) return true;
+      return keys.some((k) => {
+        const v = item.data[k];
+        if (
+          typeof v === "string" ||
+          typeof v === "number" ||
+          typeof v === "boolean"
+        ) {
+          return String(v).toLowerCase().includes(q);
+        }
+        return false;
+      });
+    });
+  }, [keyedRows, keys, search, statusFilter]);
+
+  const columns = useMemo<Column<LiveKeyedRow>[]>(
+    () =>
+      keys.map((k) => ({
+        key: k,
+        header: label(k),
+        render: (item) => <Render value={item.data[k]} depth={1} />,
+      })),
+    [keys],
+  );
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / limit));
+  const safePage = Math.min(Math.max(1, page), totalPages);
+  const showControls = !compact || rows.length > 5 || statusOptions.length > 1;
+
+  return (
+    <PaginatedTable<LiveKeyedRow>
+      columns={columns}
+      rows={filtered}
+      rowKey={(item) => item._rk}
+      emptyTitle={
+        search || statusFilter ? "Tidak ada data yang cocok" : "Belum ada data"
+      }
+      emptyDescription={
+        search || statusFilter
+          ? "Coba ubah kata kunci pencarian atau filter status."
+          : "Data belum tersedia saat ini."
+      }
+      search={
+        showControls
+          ? {
+              value: search,
+              onChange: (val) => {
+                setSearch(val);
+                setPage(1);
+              },
+              placeholder: "Cari data...",
+            }
+          : undefined
+      }
+      toolbarExtra={
+        showControls && statusOptions.length > 1 ? (
+          <select
+            aria-label="Filter status"
+            value={statusFilter}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setPage(1);
+            }}
+            className="rounded-xl border border-line bg-white px-3 py-2 text-xs font-medium text-ink focus:border-sea focus:outline-none"
+          >
+            <option value="">Semua Status</option>
+            {statusOptions.map((st) => (
+              <option key={st} value={st}>
+                {st}
+              </option>
+            ))}
+          </select>
+        ) : undefined
+      }
+      pagination={
+        showControls
+          ? {
+              page: safePage,
+              limit,
+              total: filtered.length,
+              onPageChange: setPage,
+              onLimitChange: (next) => {
+                setLimit(next);
+                setPage(1);
+              },
+            }
+          : undefined
+      }
+    />
+  );
+}
+
+function Render({ value, depth = 0 }: { value: Value; depth?: number }) {
   if (value === null || value === undefined) return <span className="text-muted">—</span>;
 
   if (Array.isArray(value)) {
@@ -127,43 +272,13 @@ function Render({ value }: { value: Value }) {
         (k) => !hidden(k) && rows.some((r) => typeof r[k] !== "object"),
       );
 
-      return (
-        <div className="soft-panel overflow-hidden rounded-2xl">
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-left text-sm">
-              <thead className="bg-foam/80 text-xs uppercase tracking-wider text-muted">
-                <tr>
-                  {keys.map((k) => (
-                    <th className="whitespace-nowrap px-4 py-3 font-semibold" key={k}>
-                      {label(k)}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line/70 bg-white/60">
-                {rows.map((r, i) => (
-                  <tr
-                    key={String(r.id ?? i)}
-                    className="transition-colors hover:bg-[#EAF3FD]/60/45"
-                  >
-                    {keys.map((k) => (
-                      <td className="px-4 py-3 text-ink" key={k}>
-                        <Render value={r[k]} />
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      );
+      return <LiveArrayTable rows={rows} keys={keys} compact={depth > 0} />;
     }
 
     return (
       <div className="space-y-3">
         {value.map((v, i) => (
-          <Render value={v} key={i} />
+          <Render value={v} key={i} depth={depth + 1} />
         ))}
       </div>
     );
@@ -185,7 +300,7 @@ function Render({ value }: { value: Value }) {
                 {label(k)}
               </h2>
               <div className="text-ink">
-                <Render value={v} />
+                <Render value={v} depth={depth + 1} />
               </div>
             </section>
           ))}

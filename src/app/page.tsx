@@ -218,7 +218,7 @@ export default function HomePage() {
                     alt={item.title}
                     fill
                     sizes="(max-width: 768px) 100vw, 33vw"
-                    className="object-cover transition duration-700 group-hover:scale-105"
+                    className="object-cover object-top transition duration-700 group-hover:scale-105"
                   />
                 </div>
                 <figcaption className="mt-4">

@@ -24,6 +24,7 @@ export default function AdminSiswaPage() {
       title="Data Siswa"
       description="Kelola data siswa, NIS, penempatan kelas, dan relasi orang tua."
       endpoint="/admin/students"
+      basePath="/admin/siswa"
       addLabel="Tambah Siswa"
       searchPlaceholder="Cari nama atau NIS siswa..."
       getItemName={(row) => row.full_name || row.name || "Siswa"}

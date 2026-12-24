@@ -1,2 +1,5 @@
-import { LiveModule } from "@/components/features/LiveModule";
-export default function Page() {return <LiveModule title="Dashboard Siswa" endpoint="/siswa/dashboard"/>;}
+import { SiswaDashboardView } from "@/components/features/SiswaDashboardView";
+
+export default function Page() {
+  return <SiswaDashboardView />;
+}

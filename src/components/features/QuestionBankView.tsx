@@ -1,5 +1,7 @@
 "use client";
 
+import { downloadQuestionTemplate, parseQuestionExcel, type ImportedQuestionItem } from "@/lib/excelQuestions";
+import { confirmDelete } from "@/lib/swal";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -93,21 +95,28 @@ export function QuestionBankView({
   const [optionsRaw, setOptionsRaw] = useState("Pilihan A, Pilihan B, Pilihan C, Pilihan D");
   const [correctAnswer, setCorrectAnswer] = useState("Pilihan A");
   const [points, setPoints] = useState("5");
-  const [bulkJson, setBulkJson] = useState(
-    () =>
-      JSON.stringify(
-        [
-          {
-            question_text: "Berapakah hasil 12 + 8?",
-            options: ["18", "20", "22", "24"],
-            correct_answer: "20",
-            points: 10,
-          },
-        ],
-        null,
-        2,
-      ),
-  );
+  const [excelFile, setExcelFile] = useState<File | null>(null);
+  const [excelPreview, setExcelPreview] = useState<ImportedQuestionItem[]>([]);
+  const [excelError, setExcelError] = useState("");
+  const [parsingExcel, setParsingExcel] = useState(false);
+  const [excelInputKey, setExcelInputKey] = useState(0);
+
+  async function handleExcelChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0] ?? null;
+    setExcelFile(file);
+    setExcelError("");
+    setExcelPreview([]);
+    if (!file) return;
+    setParsingExcel(true);
+    try {
+      const parsed = await parseQuestionExcel(file);
+      setExcelPreview(parsed);
+    } catch (err) {
+      setExcelError(err instanceof Error ? err.message : "Gagal membaca file Excel");
+    } finally {
+      setParsingExcel(false);
+    }
+  }
   const [importingItems, setImportingItems] = useState(false);
 
   const load = useCallback(async () => {
@@ -197,7 +206,7 @@ export function QuestionBankView({
   const handleDelete = useCallback(
     async (row: QuestionBankRow) => {
       const label = row.title || row.topic || "bank soal ini";
-      if (!window.confirm(`Hapus "${label}" beserta seluruh butir soal di dalamnya?`)) return;
+      if (!(await confirmDelete(`Hapus "${label}" beserta seluruh butir soal di dalamnya?`))) return;
       setDeletingId(row.id);
       setError("");
       setNotice("");
@@ -222,16 +231,19 @@ export function QuestionBankView({
     setNotice("");
     try {
       if (importMode === "bulk") {
-        const parsed = JSON.parse(bulkJson);
-        const list = Array.isArray(parsed) ? parsed : parsed.questions;
-        if (!Array.isArray(list) || list.length === 0) {
-          throw new Error("Format JSON harus berupa array butir soal");
+        if (excelPreview.length === 0) {
+          throw new Error("Upload file Excel (.xlsx / .xls) yang valid terlebih dahulu.");
         }
         await api(`/question-banks/${targetBank.id}/questions`, {
           method: "POST",
-          body: JSON.stringify({ questions: list }),
+          body: JSON.stringify({ questions: excelPreview }),
         });
-        setNotice(`${list.length} butir soal berhasil diimpor ke bank soal.`);
+        const importedCount = excelPreview.length;
+        setExcelFile(null);
+        setExcelPreview([]);
+        setExcelError("");
+        setExcelInputKey((k) => k + 1);
+        setNotice(`${importedCount} butir soal berhasil diimpor dari Excel.`);
       } else {
         const opts = optionsRaw
           .split(",")
@@ -521,7 +533,7 @@ export function QuestionBankView({
                   importMode === "bulk" ? "bg-[#126AC8] text-white shadow-xs" : "bg-[#EAF3FD] text-[#126AC8] hover:bg-[#126AC8] hover:text-white"
                 }`}
               >
-                Impor Massal (JSON)
+                Impor Excel (.xlsx)
               </button>
             </div>
 
@@ -568,16 +580,63 @@ export function QuestionBankView({
                 </div>
               </div>
             ) : (
-              <label className="block text-sm font-medium text-ink">
-                Array Butir Soal (JSON)
-                <textarea
-                  required
-                  rows={7}
-                  value={bulkJson}
-                  onChange={(e) => setBulkJson(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-line p-3 font-mono text-xs"
+              <div className="space-y-3 rounded-2xl border border-line bg-foam/40 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-sm font-semibold text-ink">Upload File Excel (.xlsx / .xls)</p>
+                    <p className="text-xs text-muted">
+                      Kolom wajib: Pertanyaan, Kunci Jawaban. Pilihan ganda: Opsi A–E, Poin.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => downloadQuestionTemplate("template-bank-soal.xlsx")}
+                    className="rounded-xl bg-[#EAF3FD] px-3 py-1.5 text-xs font-semibold text-[#126AC8] transition hover:bg-[#126AC8] hover:text-white"
+                  >
+                    Download Template Excel
+                  </button>
+                </div>
+
+                <input
+                  key={excelInputKey}
+                  type="file"
+                  accept=".xlsx,.xls"
+                  onChange={(e) => void handleExcelChange(e)}
+                  className="block w-full cursor-pointer rounded-xl border border-dashed border-[#126AC8]/40 bg-white px-3 py-2.5 text-xs text-ink file:mr-3 file:rounded-lg file:border-0 file:bg-[#126AC8] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-[#0f5bb0]"
                 />
-              </label>
+
+                {parsingExcel ? (
+                  <p className="text-xs text-muted">Membaca file Excel...</p>
+                ) : null}
+                {excelError ? (
+                  <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+                    {excelError}
+                  </p>
+                ) : null}
+                {excelPreview.length > 0 ? (
+                  <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 text-xs">
+                    <p className="font-semibold text-emerald-800">
+                      Siap diimpor: {excelPreview.length} soal
+                      {excelFile ? ` (${excelFile.name})` : ""}
+                    </p>
+                    <ul className="mt-2 max-h-40 space-y-1 overflow-y-auto text-ink">
+                      {excelPreview.slice(0, 10).map((q, idx) => (
+                        <li key={idx} className="rounded-lg bg-white/90 px-2.5 py-1.5">
+                          <span className="font-semibold">{idx + 1}.</span> {q.question_text}{" "}
+                          <span className="text-muted">
+                            (Kunci: {q.correct_answer} · {q.points} poin)
+                          </span>
+                        </li>
+                      ))}
+                      {excelPreview.length > 10 ? (
+                        <li className="px-2 text-muted">
+                          ...dan {excelPreview.length - 10} soal lainnya.
+                        </li>
+                      ) : null}
+                    </ul>
+                  </div>
+                ) : null}
+              </div>
             )}
 
             <div className="flex justify-end gap-2">

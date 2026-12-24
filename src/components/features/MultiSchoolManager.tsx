@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDelete } from "@/lib/swal";
 import { useCallback, useEffect, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -60,7 +61,6 @@ export function MultiSchoolManager() {
   const [openCreate, setOpenCreate] = useState(false);
   const [editTarget, setEditTarget] = useState<SchoolCard | null>(null);
   const [statsTarget, setStatsTarget] = useState<SchoolCard | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<SchoolCard | null>(null);
 
   const [form, setForm] = useState(emptyForm);
   const [busy, setBusy] = useState(false);
@@ -173,14 +173,17 @@ export function MultiSchoolManager() {
     }
   }
 
-  async function handleDelete() {
-    if (!deleteTarget) return;
+  async function handleDelete(deleteTarget: SchoolCard) {
+    const ok = await confirmDelete(
+      `Hapus "${deleteTarget.name}"?`,
+      "Tindakan ini tidak dapat dibatalkan.",
+    );
+    if (!ok) return;
     setBusy(true);
     setError("");
     setNotice("");
     try {
       await api(`/schools/${deleteTarget.id}`, { method: "DELETE" });
-      setDeleteTarget(null);
       setNotice(`Sekolah "${deleteTarget.name}" berhasil dihapus.`);
       await load();
     } catch (err) {
@@ -390,7 +393,7 @@ export function MultiSchoolManager() {
                   {!school.is_active_context ? (
                     <Button
                       variant="danger"
-                      onClick={() => setDeleteTarget(school)}
+                      onClick={() => void handleDelete(school)}
                     >
                       Hapus
                     </Button>
@@ -609,38 +612,6 @@ export function MultiSchoolManager() {
             </div>
           </div>
         ) : null}
-      </Modal>
-
-      {/* Modal Konfirmasi Hapus */}
-      <Modal
-        open={Boolean(deleteTarget)}
-        onClose={() => !busy && setDeleteTarget(null)}
-        title="Hapus Sekolah"
-        description="Tindakan ini akan menghapus data sekolah yang dipilih."
-      >
-        <div className="space-y-4">
-          <p className="text-sm text-ink">
-            Yakin ingin menghapus <strong>{deleteTarget?.name}</strong>?
-          </p>
-          <div className="flex justify-end gap-2">
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={busy}
-              onClick={() => setDeleteTarget(null)}
-            >
-              Batal
-            </Button>
-            <Button
-              type="button"
-              variant="danger"
-              disabled={busy}
-              onClick={() => void handleDelete()}
-            >
-              {busy ? "Menghapus..." : "Ya, Hapus"}
-            </Button>
-          </div>
-        </div>
       </Modal>
     </div>
   );

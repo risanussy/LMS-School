@@ -22,6 +22,7 @@ export default function AdminGuruPage() {
       title="Data Guru"
       description="Kelola daftar pengajar, NIP, mata pelajaran, dan status keaktifan."
       endpoint="/admin/teachers"
+      basePath="/admin/guru"
       addLabel="Tambah Guru"
       searchPlaceholder="Cari nama atau NIP guru..."
       getItemName={(row) => row.full_name || row.name || "Guru"}

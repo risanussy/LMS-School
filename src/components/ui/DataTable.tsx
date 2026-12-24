@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import { Icon } from "./Icon";
 
 export type Column<T> = {
@@ -16,7 +19,12 @@ type Props<T> = {
   emptyDescription?: string;
   toolbar?: React.ReactNode;
   footer?: React.ReactNode;
+  paginate?: boolean;
+  defaultPageSize?: number;
+  pageSizeOptions?: number[];
 };
+
+const DEFAULT_PAGE_SIZES = [10, 25, 50];
 
 export function DataTable<T>({
   columns,
@@ -27,7 +35,26 @@ export function DataTable<T>({
   emptyDescription = "Data yang sesuai tidak ditemukan atau belum ditambahkan.",
   toolbar,
   footer,
+  paginate,
+  defaultPageSize = 10,
+  pageSizeOptions = DEFAULT_PAGE_SIZES,
 }: Props<T>) {
+  const useInternalPagination = paginate ?? !footer;
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(defaultPageSize);
+
+  const totalRows = rows.length;
+  const totalPages = Math.max(1, Math.ceil(totalRows / pageSize));
+  const safePage = Math.min(Math.max(1, page), totalPages);
+  const startIdx = (safePage - 1) * pageSize;
+  const visibleRows = useInternalPagination
+    ? rows.slice(startIdx, startIdx + pageSize)
+    : rows;
+
+  const sizeOpts = pageSizeOptions.includes(pageSize)
+    ? pageSizeOptions
+    : [pageSize, ...pageSizeOptions].sort((a, b) => a - b);
+
   return (
     <div className="soft-panel overflow-hidden rounded-2xl">
       {toolbar ? (
@@ -50,7 +77,7 @@ export function DataTable<T>({
               </div>
             ))}
           </div>
-        ) : rows.length === 0 ? (
+        ) : totalRows === 0 ? (
           <div className="flex flex-col items-center justify-center gap-2 bg-white/50 px-6 py-12 text-center">
             <div className="rounded-2xl bg-foam p-3 text-sea">
               <Icon icon="solar:inbox-line-bold-duotone" width={28} height={28} />
@@ -75,10 +102,10 @@ export function DataTable<T>({
               </tr>
             </thead>
             <tbody className="divide-y divide-line/70 bg-white/60">
-              {rows.map((row) => (
+              {visibleRows.map((row) => (
                 <tr
                   key={rowKey(row)}
-                  className="transition-colors hover:bg-[#EAF3FD]/60/45"
+                  className="transition-colors hover:bg-[#EAF3FD]/60"
                 >
                   {columns.map((col) => (
                     <td
@@ -98,6 +125,60 @@ export function DataTable<T>({
       {footer ? (
         <div className="border-t border-line/80 bg-white/70 px-4 py-3">
           {footer}
+        </div>
+      ) : useInternalPagination && totalRows > 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line/80 bg-white/70 px-4 py-3 text-xs text-muted">
+          <div className="flex flex-wrap items-center gap-3">
+            <span>
+              Menampilkan{" "}
+              <span className="font-semibold text-ink tabular-nums">
+                {startIdx + 1}–{Math.min(startIdx + pageSize, totalRows)}
+              </span>{" "}
+              dari{" "}
+              <span className="font-semibold text-ink tabular-nums">
+                {totalRows}
+              </span>{" "}
+              data
+            </span>
+            <label className="inline-flex items-center gap-1.5">
+              <span>Baris:</span>
+              <select
+                value={pageSize}
+                onChange={(e) => {
+                  setPageSize(Number(e.target.value));
+                  setPage(1);
+                }}
+                className="rounded-lg border border-line bg-white px-2 py-1 text-xs font-medium text-ink outline-none focus:border-[#126AC8]"
+              >
+                {sizeOpts.map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              disabled={safePage <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="rounded-lg border border-line bg-white px-3 py-1 font-semibold text-ink transition hover:bg-foam disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Sebelumnya
+            </button>
+            <span className="px-2 font-semibold text-ink tabular-nums">
+              {safePage} / {totalPages}
+            </span>
+            <button
+              type="button"
+              disabled={safePage >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              className="rounded-lg border border-line bg-white px-3 py-1 font-semibold text-ink transition hover:bg-foam disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Berikutnya
+            </button>
+          </div>
         </div>
       ) : null}
     </div>

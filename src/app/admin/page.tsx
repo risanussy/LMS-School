@@ -1,2 +1,5 @@
-import { LiveModule } from "@/components/features/LiveModule";
-export default function Page() {return <LiveModule title="Dashboard Admin" endpoint="/admin/dashboard"/>;}
+import { AdminDashboardView } from "@/components/features/AdminDashboardView";
+
+export default function AdminDashboardPage() {
+  return <AdminDashboardView />;
+}

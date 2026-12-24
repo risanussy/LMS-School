@@ -1,2 +1,5 @@
-import {LiveModule} from "@/components/features/LiveModule";
-export default function Page(){return <LiveModule title="Dashboard Orang Tua" endpoint="/dashboard/orang-tua"/>;}
+import { OrangTuaDashboardView } from "@/components/features/OrangTuaDashboardView";
+
+export default function Page() {
+  return <OrangTuaDashboardView />;
+}

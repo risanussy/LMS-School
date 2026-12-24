@@ -220,41 +220,75 @@ export function WhatsAppChatManager({
   );
 
   // Muat seluruh riwayat pesan dari semua thread milik kontak yang dipilih
-  const loadConversationMessages = useCallback(async () => {
-    if (!activeConversation || activeConversation.threadIds.length === 0) {
-      setMessages([]);
-      return;
-    }
-    setLoadingMessages(true);
-    try {
-      const results = await Promise.all(
-        activeConversation.threadIds.map((tid) =>
-          api<{ messages?: MessageRow[] } | MessageRow[]>(
-            `/message-threads/${tid}/messages`,
-          ),
-        ),
-      );
-      const merged: MessageRow[] = [];
-      for (const res of results) {
-        const list = Array.isArray(res) ? res : (res.messages ?? []);
-        merged.push(...list);
+  const loadConversationMessages = useCallback(
+    async (silent = false) => {
+      if (!activeConversation || activeConversation.threadIds.length === 0) {
+        setMessages([]);
+        return;
       }
-      merged.sort(
-        (a, b) =>
-          new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
-      );
-      setMessages(merged);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Gagal memuat riwayat percakapan",
-      );
-    } finally {
-      setLoadingMessages(false);
-    }
-  }, [activeConversation]);
+      if (!silent) setLoadingMessages(true);
+      try {
+        const results = await Promise.all(
+          activeConversation.threadIds.map((tid) =>
+            api<{ messages?: MessageRow[] } | MessageRow[]>(
+              `/message-threads/${tid}/messages`,
+            ),
+          ),
+        );
+        const merged: MessageRow[] = [];
+        for (const res of results) {
+          const list = Array.isArray(res) ? res : (res.messages ?? []);
+          merged.push(...list);
+        }
+        merged.sort(
+          (a, b) =>
+            new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
+        );
+        setMessages((prev) => {
+          if (
+            prev.length === merged.length &&
+            prev[prev.length - 1]?.id === merged[merged.length - 1]?.id
+          ) {
+            return prev;
+          }
+          return merged;
+        });
+      } catch (err) {
+        if (!silent) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Gagal memuat riwayat percakapan",
+          );
+        }
+      } finally {
+        if (!silent) setLoadingMessages(false);
+      }
+    },
+    [activeConversation],
+  );
 
   useEffect(() => {
-    void loadConversationMessages();
+    void loadConversationMessages(false);
+  }, [loadConversationMessages]);
+
+  // Realtime polling setiap 4 detik untuk pesan baru (pause saat tab tersembunyi)
+  useEffect(() => {
+    const syncNow = () => {
+      if (document.visibilityState !== "visible") return;
+      void loadConversationMessages(true);
+    };
+    const interval = window.setInterval(syncNow, 4000);
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        void loadConversationMessages(true);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [loadConversationMessages]);
 
   // Gulir otomatis ke pesan paling bawah setiap kali chat dibuka atau pesan baru dikirim

@@ -156,7 +156,7 @@ async function DetailBeritaPageContent({
               <img
                 src={article.src}
                 alt={article.title}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover object-top"
               />
             </div>
 

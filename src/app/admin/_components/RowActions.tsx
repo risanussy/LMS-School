@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 
 type Props = {
@@ -7,6 +8,8 @@ type Props = {
   edit?: boolean;
   remove?: boolean;
   disabled?: boolean;
+  viewHref?: string;
+  editHref?: string;
   onView?: () => void;
   onEdit?: () => void;
   onDelete?: () => void;
@@ -20,6 +23,8 @@ export function RowActions({
   edit = true,
   remove = true,
   disabled = false,
+  viewHref,
+  editHref,
   onView,
   onEdit,
   onDelete,
@@ -27,26 +32,46 @@ export function RowActions({
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       {view ? (
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={onView}
-          className={`${base} bg-foam text-sea hover:bg-[#126AC8] hover:text-white`}
-        >
-          <Icon icon="solar:eye-bold-duotone" width={14} height={14} />
-          Lihat
-        </button>
+        viewHref && !disabled ? (
+          <Link
+            href={viewHref}
+            className={`${base} bg-foam text-sea hover:bg-[#126AC8] hover:text-white`}
+          >
+            <Icon icon="solar:eye-bold-duotone" width={14} height={14} />
+            Lihat
+          </Link>
+        ) : (
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={onView}
+            className={`${base} bg-foam text-sea hover:bg-[#126AC8] hover:text-white`}
+          >
+            <Icon icon="solar:eye-bold-duotone" width={14} height={14} />
+            Lihat
+          </button>
+        )
       ) : null}
       {edit ? (
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={onEdit}
-          className={`${base} bg-accent/15 text-accent-deep hover:bg-accent/25`}
-        >
-          <Icon icon="solar:pen-bold-duotone" width={14} height={14} />
-          Ubah
-        </button>
+        editHref && !disabled ? (
+          <Link
+            href={editHref}
+            className={`${base} bg-accent/15 text-accent-deep hover:bg-accent/25`}
+          >
+            <Icon icon="solar:pen-bold-duotone" width={14} height={14} />
+            Ubah
+          </Link>
+        ) : (
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={onEdit}
+            className={`${base} bg-accent/15 text-accent-deep hover:bg-accent/25`}
+          >
+            <Icon icon="solar:pen-bold-duotone" width={14} height={14} />
+            Ubah
+          </button>
+        )
       ) : null}
       {remove ? (
         <button

@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
 import { DataTable, type Column } from "@/components/ui/DataTable";
 import { EmptyHint } from "@/components/ui/EmptyHint";
 import { Icon } from "@/components/ui/Icon";
@@ -272,21 +271,6 @@ export function ReportCardView(_props?: {
         />
       )}
 
-      {reportTargetId ? (
-        <div className="flex justify-end">
-          <Button
-            disabled={downloading}
-            onClick={() => void handleDownloadPdf()}
-          >
-            <Icon
-              icon="solar:file-download-bold-duotone"
-              width={18}
-              height={18}
-            />
-            {downloading ? "Mengunduh Rapor..." : "Unduh Dokumen Rapor"}
-          </Button>
-        </div>
-      ) : null}
     </div>
   );
 }

@@ -18,6 +18,7 @@ export default function AdminKelasPage() {
       title="Data Kelas"
       description="Kelola rombongan belajar, tingkat, wali kelas, dan ringkasan jadwal."
       endpoint="/admin/classes"
+      basePath="/admin/kelas"
       addLabel="Tambah Kelas"
       searchPlaceholder="Cari nama kelas..."
       getItemName={(row) => row.name || "Kelas"}

@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { Column } from "@/components/ui/DataTable";
+import { PaginatedTable } from "@/components/ui/PaginatedTable";
 import { QRCodeSVG } from "qrcode.react";
 import { Html5Qrcode } from "html5-qrcode";
 import { api } from "@/lib/api";
@@ -49,6 +51,9 @@ export function StudentQRModule({ mode }: { mode: Mode }) {
   const [permissions, setPermissions] = useState<ScanPermissionItem[]>([]);
   const [permFilter, setPermFilter] = useState<"all" | "guru" | "siswa">("all");
   const [savingUserId, setSavingUserId] = useState<string>("");
+  const [permSearch, setPermSearch] = useState("");
+  const [permPage, setPermPage] = useState(1);
+  const [permLimit, setPermLimit] = useState(10);
 
   const [scanning, setScanning] = useState(false);
   const [cameraError, setCameraError] = useState("");
@@ -247,10 +252,81 @@ export function StudentQRModule({ mode }: { mode: Mode }) {
     }
   }
 
-  const filteredPermissions = permissions.filter((p) => {
-    if (permFilter === "all") return true;
-    return p.role === permFilter;
-  });
+  const filteredPermissions = useMemo(() => {
+    const q = permSearch.trim().toLowerCase();
+    return permissions.filter((p) => {
+      if (permFilter !== "all" && p.role !== permFilter) return false;
+      if (!q) return true;
+      return (
+        p.full_name.toLowerCase().includes(q) ||
+        p.email.toLowerCase().includes(q) ||
+        p.extra_info.toLowerCase().includes(q) ||
+        p.role.toLowerCase().includes(q)
+      );
+    });
+  }, [permissions, permFilter, permSearch]);
+
+  const permTotalPages = Math.max(1, Math.ceil(filteredPermissions.length / permLimit));
+  const permSafePage = Math.min(Math.max(1, permPage), permTotalPages);
+
+  const permColumns: Column<ScanPermissionItem>[] = [
+    {
+      key: "full_name",
+      header: "Nama",
+      render: (item) => (
+        <div>
+          <p className="font-medium text-ink">{item.full_name}</p>
+          <p className="text-xs text-muted">{item.email}</p>
+        </div>
+      ),
+    },
+    {
+      key: "role",
+      header: "Peran",
+      render: (item) => <span className="capitalize text-ink">{item.role}</span>,
+    },
+    {
+      key: "extra_info",
+      header: "Info",
+      render: (item) => <span className="text-xs text-muted">{item.extra_info}</span>,
+    },
+    {
+      key: "can_scan",
+      header: "Status Akses Scan",
+      render: (item) => (
+        <span
+          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+            item.can_scan
+              ? "bg-emerald-100 text-emerald-700"
+              : "bg-slate-100 text-slate-600"
+          }`}
+        >
+          {item.can_scan ? "Diizinkan Scan" : "Terkunci"}
+        </span>
+      ),
+    },
+    {
+      key: "action",
+      header: "Aksi",
+      className: "text-right",
+      render: (item) => (
+        <div className="flex justify-end">
+          <Button
+            size="sm"
+            variant={item.can_scan ? "danger" : "primary"}
+            disabled={savingUserId === item.user_id}
+            onClick={() => void togglePermission(item)}
+          >
+            {savingUserId === item.user_id
+              ? "Menyimpan..."
+              : item.can_scan
+                ? "Cabut Akses"
+                : "Beri Akses Scan"}
+          </Button>
+        </div>
+      ),
+    },
+  ];
 
   return (
     <div className="space-y-6">
@@ -427,91 +503,69 @@ export function StudentQRModule({ mode }: { mode: Mode }) {
       {mode === "admin" ? (
         <>
           <section className="soft-panel space-y-4 rounded-3xl p-6">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h2 className="font-display text-xl font-semibold text-ink">
-                  Hak Akses Scan QR (Guru & Siswa)
-                </h2>
-                <p className="text-xs text-muted">
-                  Aktifkan atau cabut izin scan QR siswa untuk Guru maupun Siswa tertentu.
-                </p>
-              </div>
-              <div className="flex gap-1.5">
-                {(["all", "guru", "siswa"] as const).map((tab) => (
-                  <button
-                    key={tab}
-                    type="button"
-                    onClick={() => setPermFilter(tab)}
-                    className={`rounded-xl px-3 py-1.5 text-xs font-semibold capitalize transition ${
-                      permFilter === tab
-                        ? "bg-[#126AC8] text-white"
-                        : "bg-[#EAF3FD] text-[#126AC8] hover:bg-[#126AC8]/15"
-                    }`}
-                  >
-                    {tab === "all" ? "Semua" : tab === "guru" ? "Guru" : "Siswa"}
-                  </button>
-                ))}
-              </div>
+            <div>
+              <h2 className="font-display text-xl font-semibold text-ink">
+                Hak Akses Scan QR (Guru & Siswa)
+              </h2>
+              <p className="text-xs text-muted">
+                Aktifkan atau cabut izin scan QR siswa untuk Guru maupun Siswa tertentu.
+              </p>
             </div>
 
-            <div className="overflow-x-auto rounded-2xl border border-line bg-white">
-              <table className="min-w-full text-left text-sm">
-                <thead className="bg-foam/80 text-xs uppercase text-muted">
-                  <tr>
-                    <th className="px-4 py-3 font-semibold">Nama</th>
-                    <th className="px-4 py-3 font-semibold">Peran</th>
-                    <th className="px-4 py-3 font-semibold">Info</th>
-                    <th className="px-4 py-3 font-semibold">Status Akses Scan</th>
-                    <th className="px-4 py-3 text-right font-semibold">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line/70">
-                  {filteredPermissions.length === 0 ? (
-                    <tr>
-                      <td colSpan={5} className="px-4 py-6 text-center text-sm text-muted">
-                        Belum ada data pengguna Guru atau Siswa.
-                      </td>
-                    </tr>
-                  ) : (
-                    filteredPermissions.map((item) => (
-                      <tr key={item.user_id} className="hover:bg-[#EAF3FD]/40">
-                        <td className="px-4 py-3 font-medium text-ink">
-                          {item.full_name}
-                          <span className="block text-xs font-normal text-muted">{item.email}</span>
-                        </td>
-                        <td className="px-4 py-3 capitalize text-ink">{item.role}</td>
-                        <td className="px-4 py-3 text-xs text-muted">{item.extra_info}</td>
-                        <td className="px-4 py-3">
-                          <span
-                            className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                              item.can_scan
-                                ? "bg-emerald-100 text-emerald-700"
-                                : "bg-slate-100 text-slate-600"
-                            }`}
-                          >
-                            {item.can_scan ? "Diizinkan Scan" : "Terkunci"}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 text-right">
-                          <Button
-                            size="sm"
-                            variant={item.can_scan ? "danger" : "primary"}
-                            disabled={savingUserId === item.user_id}
-                            onClick={() => void togglePermission(item)}
-                          >
-                            {savingUserId === item.user_id
-                              ? "Menyimpan..."
-                              : item.can_scan
-                                ? "Cabut Akses"
-                                : "Beri Akses Scan"}
-                          </Button>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
+            <PaginatedTable<ScanPermissionItem>
+              columns={permColumns}
+              rows={filteredPermissions}
+              rowKey={(item) => item.user_id}
+              emptyTitle={
+                permSearch
+                  ? "Pengguna tidak ditemukan"
+                  : "Belum ada data pengguna Guru atau Siswa"
+              }
+              emptyDescription={
+                permSearch
+                  ? "Coba ubah kata kunci pencarian atau tab peran."
+                  : "Tambahkan akun guru atau siswa terlebih dahulu untuk mengatur izin scan QR."
+              }
+              search={{
+                value: permSearch,
+                onChange: (val) => {
+                  setPermSearch(val);
+                  setPermPage(1);
+                },
+                placeholder: "Cari nama, email, NIS, atau NIP...",
+              }}
+              toolbarExtra={
+                <div className="flex flex-wrap gap-1.5">
+                  {(["all", "guru", "siswa"] as const).map((tab) => (
+                    <button
+                      key={tab}
+                      type="button"
+                      onClick={() => {
+                        setPermFilter(tab);
+                        setPermPage(1);
+                      }}
+                      className={`rounded-xl px-3 py-1.5 text-xs font-semibold capitalize transition ${
+                        permFilter === tab
+                          ? "bg-[#126AC8] text-white"
+                          : "bg-[#EAF3FD] text-[#126AC8] hover:bg-[#126AC8]/15"
+                      }`}
+                    >
+                      {tab === "all" ? "Semua" : tab === "guru" ? "Guru" : "Siswa"}
+                    </button>
+                  ))}
+                </div>
+              }
+              pagination={{
+                page: permSafePage,
+                limit: permLimit,
+                total: filteredPermissions.length,
+                onPageChange: setPermPage,
+                onLimitChange: (next) => {
+                  setPermLimit(next);
+                  setPermPage(1);
+                },
+              }}
+            />
           </section>
 
           <section className="soft-panel space-y-4 rounded-3xl p-6">

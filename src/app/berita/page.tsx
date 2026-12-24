@@ -170,7 +170,7 @@ async function BeritaContent() {
             <img
               src={featured.src}
               alt={featured.title}
-              className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+              className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-105"
             />
           </Link>
           <div className="flex flex-col justify-center p-7 md:p-10">
@@ -220,7 +220,7 @@ async function BeritaContent() {
                     <img
                       src={a.src}
                       alt={a.title}
-                      className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                      className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-105"
                     />
                   </div>
                   <div className="flex flex-1 flex-col p-5">

@@ -21,6 +21,7 @@ export default function AdminOrangTuaPage() {
       title="Data Orang Tua"
       description="Kelola akun orang tua / wali murid beserta relasi siswa."
       endpoint="/admin/parents"
+      basePath="/admin/orang-tua"
       addLabel="Tambah Orang Tua"
       searchPlaceholder="Cari nama atau email orang tua..."
       getItemName={(row) => row.full_name || row.name || "Orang Tua"}

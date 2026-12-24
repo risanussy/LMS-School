@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { confirmDelete } from "@/lib/swal";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { RowActions } from "@/app/admin/_components/RowActions";
 import { Button } from "@/components/ui/Button";
 import { type Column } from "@/components/ui/DataTable";
@@ -38,6 +40,7 @@ type Props<T extends CrudRow> = {
   title: string;
   description: string;
   endpoint: string;
+  basePath?: string;
   addLabel?: string;
   searchPlaceholder?: string;
   columns: Column<T>[];
@@ -66,6 +69,7 @@ export function CrudPage<T extends CrudRow>({
   title,
   description,
   endpoint,
+  basePath,
   addLabel = "Tambah Data",
   searchPlaceholder = "Cari data...",
   columns,
@@ -106,7 +110,7 @@ export function CrudPage<T extends CrudRow>({
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<T | null>(null);
   const [viewing, setViewing] = useState<T | null>(null);
-  const [deleting, setDeleting] = useState<T | null>(null);
+  const deleteRowRef = useRef<(row: T) => Promise<void>>(async () => {});
 
   // Debounce search input
   useEffect(() => {
@@ -214,13 +218,17 @@ export function CrudPage<T extends CrudRow>({
     }
   }
 
-  async function handleDelete() {
-    if (!deleting) return;
+  async function handleDelete(target: T) {
+    const label = getItemName(target) || "data ini";
+    const ok = await confirmDelete(
+      `Hapus "${label}"?`,
+      "Tindakan ini tidak dapat dibatalkan.",
+    );
+    if (!ok) return;
     setBusy(true);
     setError("");
     try {
-      await api(`${endpoint}/${deleting.id}`, { method: "DELETE" });
-      setDeleting(null);
+      await api(`${endpoint}/${target.id}`, { method: "DELETE" });
       setNotice("Data berhasil dihapus.");
       if (rows.length === 1 && page > 1) {
         setPage((p) => p - 1);
@@ -234,6 +242,10 @@ export function CrudPage<T extends CrudRow>({
     }
   }
 
+  useEffect(() => {
+    deleteRowRef.current = handleDelete;
+  });
+
   const tableColumns: Column<T>[] = useMemo(
     () => [
       ...columns,
@@ -243,23 +255,29 @@ export function CrudPage<T extends CrudRow>({
         className: "w-[1%] whitespace-nowrap",
         render: (row) => (
           <RowActions
-            view={Boolean(detailFields?.length)}
+            view={Boolean(detailFields?.length || basePath)}
             disabled={busy}
-            onView={() => setViewing(row)}
+            viewHref={basePath ? `${basePath}/${row.id}` : undefined}
+            editHref={basePath ? `${basePath}/${row.id}/edit` : undefined}
+            onView={() => {
+              if (!basePath) setViewing(row);
+            }}
             onEdit={() => {
-              setEditing(row);
-              setError("");
-              setFormOpen(true);
+              if (!basePath) {
+                setEditing(row);
+                setError("");
+                setFormOpen(true);
+              }
             }}
             onDelete={() => {
-              setDeleting(row);
+              void deleteRowRef.current(row);
               setError("");
             }}
           />
         ),
       },
     ],
-    [columns, detailFields, busy],
+    [columns, detailFields, busy, basePath],
   );
 
   return (
@@ -279,7 +297,16 @@ export function CrudPage<T extends CrudRow>({
             <Icon icon="solar:refresh-bold-duotone" width={18} height={18} />
             Muat ulang
           </Button>
-          <Button
+          {basePath ? (
+            <Link
+              href={`${basePath}/tambah`}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#126AC8] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#0E56A3]"
+            >
+              <Icon icon="solar:add-circle-bold-duotone" width={18} height={18} />
+              {addLabel}
+            </Link>
+          ) : (
+            <Button
             variant="primary"
             onClick={() => {
               setEditing(null);
@@ -290,6 +317,7 @@ export function CrudPage<T extends CrudRow>({
             <Icon icon="solar:add-circle-bold-duotone" width={18} height={18} />
             {addLabel}
           </Button>
+          )}
         </div>
       </div>
 
@@ -491,7 +519,7 @@ export function CrudPage<T extends CrudRow>({
             <button
               type="submit"
               disabled={busy}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#126AC8] text-white shadow-xs px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0E56A3] hover:text-white-soft disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#126AC8] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#0E56A3] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Icon icon="solar:diskette-bold-duotone" width={18} height={18} />
               {busy ? "Menyimpan..." : "Simpan"}
@@ -525,43 +553,6 @@ export function CrudPage<T extends CrudRow>({
           ) : null}
         </Modal>
       ) : null}
-
-      {/* Delete Confirmation Modal */}
-      <Modal
-        open={Boolean(deleting)}
-        onClose={() => {
-          if (!busy) setDeleting(null);
-        }}
-        title="Konfirmasi Hapus"
-        maxWidthClass="max-w-md"
-      >
-        <div className="space-y-4">
-          <p className="text-sm text-muted">
-            Apakah Anda yakin ingin menghapus{" "}
-            <span className="font-semibold text-ink">
-              {deleting ? getItemName(deleting) : "data ini"}
-            </span>
-            ? Tindakan ini tidak dapat dibatalkan.
-          </p>
-          <div className="flex items-center justify-end gap-2 pt-2">
-            <Button
-              variant="secondary"
-              onClick={() => setDeleting(null)}
-            >
-              Batal
-            </Button>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => void handleDelete()}
-              className="inline-flex items-center gap-2 rounded-xl bg-danger px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-danger/90 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <Icon icon="solar:trash-bin-trash-bold-duotone" width={18} height={18} />
-              {busy ? "Menghapus..." : "Ya, Hapus"}
-            </button>
-          </div>
-        </div>
-      </Modal>
     </div>
   );
 }

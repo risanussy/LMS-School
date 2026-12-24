@@ -55,18 +55,27 @@ export function PaginatedTable<T>({
   toolbarExtra,
   pagination,
 }: Props<T>) {
+  const safeLimit = pagination ? Math.max(1, pagination.limit) : 10;
   const totalPages = pagination
-    ? Math.max(1, Math.ceil(pagination.total / Math.max(1, pagination.limit)))
+    ? Math.max(1, Math.ceil(pagination.total / safeLimit))
     : 1;
-  const startItem =
-    pagination && pagination.total > 0
-      ? (pagination.page - 1) * pagination.limit + 1
-      : 0;
-  const endItem = pagination
-    ? Math.min(pagination.total, pagination.page * pagination.limit)
-    : rows.length;
-  const pageSizes = pagination?.pageSizeOptions ?? [10, 20, 50];
+  const safePage = pagination
+    ? Math.min(Math.max(1, pagination.page), totalPages)
+    : 1;
 
+  const startItem =
+    pagination && pagination.total > 0 ? (safePage - 1) * safeLimit + 1 : 0;
+  const endItem = pagination
+    ? Math.min(pagination.total, safePage * safeLimit)
+    : rows.length;
+
+  // Potong baris secara defensif jika backend masih mengembalikan array penuh tanpa LIMIT/OFFSET
+  const visibleRows =
+    pagination && rows.length > safeLimit
+      ? rows.slice((safePage - 1) * safeLimit, safePage * safeLimit)
+      : rows;
+
+  const pageSizes = pagination?.pageSizeOptions ?? [10, 20, 50];
   const hasToolbar = Boolean(search || toolbarExtra || pagination?.onLimitChange);
 
   const toolbar = hasToolbar ? (
@@ -92,7 +101,7 @@ export function PaginatedTable<T>({
                 type="button"
                 aria-label="Hapus pencarian"
                 onClick={() => search.onChange("")}
-                className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full p-0.5 text-muted hover:bg-[#126AC8] hover:text-white hover:text-white"
+                className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full p-0.5 text-muted hover:bg-[#126AC8] hover:text-white"
               >
                 <Icon icon="solar:close-circle-bold" width={16} height={16} />
               </button>
@@ -107,7 +116,7 @@ export function PaginatedTable<T>({
           <span className="whitespace-nowrap">Baris per halaman:</span>
           <select
             aria-label="Baris per halaman"
-            value={pagination.limit}
+            value={safeLimit}
             onChange={(e) => pagination.onLimitChange?.(Number(e.target.value))}
             className="rounded-xl border border-line bg-white px-2.5 py-1.5 text-xs font-medium text-[#126AC8] focus:border-sea focus:outline-none"
           >
@@ -126,24 +135,28 @@ export function PaginatedTable<T>({
     <div className="flex flex-col items-center justify-between gap-3 text-xs text-muted sm:flex-row">
       <p>
         Menampilkan{" "}
-        <span className="font-semibold text-ink">
+        <span className="font-semibold text-ink tabular-nums">
           {startItem}–{endItem}
         </span>{" "}
-        dari <span className="font-semibold text-ink">{pagination.total}</span> data
+        dari{" "}
+        <span className="font-semibold text-ink tabular-nums">
+          {pagination.total}
+        </span>{" "}
+        data
       </p>
 
       <div className="flex items-center gap-1">
         <button
           type="button"
-          disabled={pagination.page <= 1 || loading}
-          onClick={() => pagination.onPageChange(pagination.page - 1)}
+          disabled={safePage <= 1 || loading}
+          onClick={() => pagination.onPageChange(safePage - 1)}
           className="inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-white px-2.5 font-medium text-[#126AC8] transition hover:bg-[#126AC8] hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
         >
           <Icon icon="solar:alt-arrow-left-linear" width={14} height={14} />
           <span className="hidden sm:inline">Sebelumnya</span>
         </button>
 
-        {getPageNumbers(pagination.page, totalPages).map((p, idx) =>
+        {getPageNumbers(safePage, totalPages).map((p, idx) =>
           p === "..." ? (
             <span key={`ellipsis-${idx}`} className="px-2 text-muted">
               …
@@ -154,9 +167,9 @@ export function PaginatedTable<T>({
               type="button"
               disabled={loading}
               onClick={() => pagination.onPageChange(p)}
-              className={`inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-2 font-semibold transition ${
-                p === pagination.page
-                  ? "bg-[#126AC8] text-white shadow-xs text-[#0F2942]"
+              className={`inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-2 font-semibold tabular-nums transition ${
+                p === safePage
+                  ? "bg-[#126AC8] text-white shadow-xs"
                   : "border border-line bg-white text-[#126AC8] hover:bg-[#126AC8] hover:text-white"
               }`}
             >
@@ -167,8 +180,8 @@ export function PaginatedTable<T>({
 
         <button
           type="button"
-          disabled={pagination.page >= totalPages || loading}
-          onClick={() => pagination.onPageChange(pagination.page + 1)}
+          disabled={safePage >= totalPages || loading}
+          onClick={() => pagination.onPageChange(safePage + 1)}
           className="inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-white px-2.5 font-medium text-[#126AC8] transition hover:bg-[#126AC8] hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
         >
           <span className="hidden sm:inline">Berikutnya</span>
@@ -181,13 +194,14 @@ export function PaginatedTable<T>({
   return (
     <DataTable<T>
       columns={columns}
-      rows={rows}
+      rows={visibleRows}
       rowKey={rowKey}
       loading={loading}
       emptyTitle={emptyTitle}
       emptyDescription={emptyDescription}
       toolbar={toolbar}
       footer={footer}
+      paginate={false}
     />
   );
 }

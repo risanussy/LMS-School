@@ -616,13 +616,12 @@ export default function GuruRaporPage() {
         render: (r) => (
           <div className="flex flex-wrap items-center gap-2">
             <Button
-              variant="secondary"
-              disabled={loadingDetailId === r.student_id}
-              onClick={() => void handleOpenDetail(r)}
-            >
-              <Icon icon="solar:eye-bold-duotone" width={16} height={16} />
-              {loadingDetailId === r.student_id ? "Memuat..." : "Detail Rapor"}
-            </Button>
+  variant="secondary"
+  href={`/guru/rapor/${r.student_id}?semester=${encodeURIComponent(r.semester || "Ganjil")}`}
+>
+  <Icon icon="solar:eye-bold-duotone" width={16} height={16} />
+  Detail Rapor
+</Button>
             <Button
               variant="secondary"
               disabled={downloadingId === r.student_id}
@@ -947,77 +946,7 @@ export default function GuruRaporPage() {
         </div>
       )}
 
-      {/* Modal Detail Rapor Siswa */}
-      {detailModal ? (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#126AC8] text-white shadow-xs/40 p-4 backdrop-blur-xs"
-          onClick={() => setDetailModal(null)}
-        >
-          <div
-            className="w-full max-w-3xl space-y-4 rounded-2xl border border-line bg-white p-6 shadow-xl text-[#126AC8]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div>
-              <h3 className="text-lg font-bold text-ink">
-                {`Rapor Semester ${detailModal.semester} — ${detailModal.student_name}`}
-              </h3>
-              <p className="text-xs text-muted">
-                {`${detailModal.class_name ? `Kelas ${detailModal.class_name} · ` : ""}Rata-rata ${Number(detailModal.average_score ?? 0).toFixed(2)} (${detailModal.letter_grade || "-"})${detailModal.rank ? ` · Peringkat ${detailModal.rank}/${detailModal.class_size ?? "-"}` : ""}`}
-              </p>
-            </div>
-            <DataTable<ReportSubjectItem>
-              rows={detailModal.items ?? []}
-              rowKey={(r) => r.subject_id || r.subject_name}
-              emptyTitle="Belum ada rincian mata pelajaran"
-              columns={[
-                {
-                  key: "subject_name",
-                  header: "Mata Pelajaran",
-                  render: (r) => (
-                    <span className="font-semibold text-ink">{r.subject_name}</span>
-                  ),
-                },
-                {
-                  key: "avg_assignment",
-                  header: "Tugas",
-                  render: (r) => Number(r.avg_assignment ?? 0).toFixed(1),
-                },
-                {
-                  key: "avg_exam",
-                  header: "Ujian",
-                  render: (r) => Number(r.avg_exam ?? 0).toFixed(1),
-                },
-                {
-                  key: "final_score",
-                  header: "Nilai Akhir",
-                  render: (r) => (
-                    <span className="font-semibold text-ink">
-                      {Number(r.final_score ?? 0).toFixed(1)}
-                    </span>
-                  ),
-                },
-                {
-                  key: "letter_grade",
-                  header: "Predikat",
-                  render: (r) => <Badge tone="sea">{r.letter_grade || "-"}</Badge>,
-                },
-              ]}
-            />
-            <div className="flex justify-end gap-2">
-              <Button variant="secondary" onClick={() => setDetailModal(null)}>
-                Tutup
-              </Button>
-              <Button
-                disabled={downloadingId === detailModal.student_id}
-                onClick={() => void handleDownloadRapor(detailModal)}
-              >
-                <Icon icon="solar:file-download-bold-duotone" width={18} height={18} />
-                Unduh Rapor
-              </Button>
-            </div>
-          </div>
-        </div>
-      ) : null}
+      
     </div>
   );
 }

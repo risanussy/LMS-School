@@ -1,17 +1,30 @@
 "use client";
+
 import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
 import { api } from "@/lib/api";
+
+type UserProfile = {
+  full_name: string;
+  email: string;
+  phone?: string;
+};
 
 export function SettingsForm({ roleLabel }: { roleLabel: string }) {
   const isAdmin = roleLabel.toLowerCase().includes("admin");
-  const [profile, setProfile] = useState<{ full_name: string; email: string; phone?: string } | null>(null);
+  const [profile, setProfile] = useState<UserProfile | null>(null);
   const [message, setMessage] = useState("");
+  const [isError, setIsError] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    api<typeof profile>("/auth/me")
+    api<UserProfile>("/auth/me")
       .then(setProfile)
-      .catch((e) => setMessage(e.message));
+      .catch((e) => {
+        setIsError(true);
+        setMessage(e instanceof Error ? e.message : "Gagal memuat profil");
+      });
   }, []);
 
   const fields = isAdmin
@@ -29,54 +42,102 @@ export function SettingsForm({ roleLabel }: { roleLabel: string }) {
       ];
 
   return (
-    <section className="max-w-2xl rounded-xl bg-white p-6 text-[#126AC8]">
-      <h1 className="text-xl font-semibold">Pengaturan {roleLabel}</h1>
-      {!isAdmin && (
-        <p className="mt-2 text-xs text-muted">
-          Perubahan kata sandi hanya dapat dilakukan oleh Admin.
-        </p>
-      )}
-      {message && <p role="status" className="mt-2 text-sm">{message}</p>}
-      {profile && (
+    <section className="soft-panel max-w-2xl space-y-5 rounded-2xl p-6">
+      <div>
+        <h2 className="font-display text-xl font-semibold text-ink">
+          Pengaturan {roleLabel}
+        </h2>
+        {!isAdmin ? (
+          <p className="mt-1 text-xs text-muted">
+            Perubahan kata sandi hanya dapat dilakukan oleh Admin Sekolah.
+          </p>
+        ) : (
+          <p className="mt-1 text-xs text-muted">
+            Perbarui identitas akun atau ganti kata sandi login Anda.
+          </p>
+        )}
+      </div>
+
+      {message ? (
+        <div
+          role="status"
+          className={`flex items-center gap-2 rounded-xl border p-3.5 text-sm font-medium ${
+            isError
+              ? "border-danger/25 bg-danger/10 text-danger"
+              : "border-success/25 bg-success/10 text-success"
+          }`}
+        >
+          <Icon
+            icon={
+              isError
+                ? "solar:danger-triangle-bold-duotone"
+                : "solar:check-circle-bold-duotone"
+            }
+            width={18}
+            height={18}
+          />
+          <span>{message}</span>
+        </div>
+      ) : null}
+
+      {!profile ? (
+        <div className="h-48 animate-pulse rounded-xl bg-foam/70" />
+      ) : (
         <form
-          className="mt-4 grid gap-4"
+          className="grid gap-4"
           onSubmit={async (e) => {
             e.preventDefault();
             setBusy(true);
+            setMessage("");
+            setIsError(false);
             try {
               const body = Object.fromEntries(new FormData(e.currentTarget));
               const { old_password, new_password, ...profileBody } = body;
-              await api("/users/me", { method: "PUT", body: JSON.stringify(profileBody) });
+              await api("/users/me", {
+                method: "PUT",
+                body: JSON.stringify(profileBody),
+              });
               if (isAdmin && new_password) {
                 await api("/users/me/password", {
                   method: "PUT",
                   body: JSON.stringify({ old_password, new_password }),
                 });
               }
-              setMessage("Perubahan tersimpan.");
+              setMessage("Perubahan profil berhasil disimpan.");
             } catch (err) {
-              setMessage(err instanceof Error ? err.message : "Gagal menyimpan");
+              setIsError(true);
+              setMessage(
+                err instanceof Error ? err.message : "Gagal menyimpan perubahan",
+              );
             } finally {
               setBusy(false);
             }
           }}
         >
           {fields.map(([name, label, type]) => (
-            <label key={name}>
+            <label key={name} className="block text-xs font-semibold text-ink">
               {label}
               <input
                 name={name}
                 type={type}
                 required={name === "email" || name === "full_name"}
                 autoComplete={type === "password" ? "new-password" : undefined}
-                defaultValue={name in profile ? String(profile[name as keyof typeof profile] || "") : ""}
-                className="mt-1 block w-full rounded border p-3"
+                defaultValue={
+                  name in profile
+                    ? String(profile[name as keyof UserProfile] || "")
+                    : ""
+                }
+                className="mt-1.5 block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-normal text-ink placeholder:text-muted focus:border-[#126AC8] focus:outline-none"
               />
             </label>
           ))}
-          <button disabled={busy} className="rounded bg-foam p-3 text-sea">
-            {busy ? "Menyimpan…" : "Simpan perubahan"}
-          </button>
+
+          <div className="flex justify-end border-t border-line/70 pt-4">
+            <Button type="submit" disabled={busy}>
+              <Icon icon="solar:diskette-bold-duotone" width={18} height={18} />
+              {busy ? "Menyimpan..." : "Simpan Perubahan"}
+            </Button>
+          </div>
         </form>
       )}
     </section>

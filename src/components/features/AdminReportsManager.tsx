@@ -188,7 +188,7 @@ export function AdminReportsManager() {
         <div className="flex items-center gap-3">
           <div className="h-2 w-32 overflow-hidden rounded-full bg-foam">
             <div
-              className="h-full rounded-full bg-[#126AC8] hover:bg-[#0E56A3] text-white"
+              className="h-full rounded-full bg-[#126AC8]"
               style={{ width: `${Math.min(100, Math.max(0, row.percent))}%` }}
             />
           </div>

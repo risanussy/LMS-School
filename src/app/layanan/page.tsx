@@ -137,7 +137,7 @@ export default function LayananPage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 pb-20 md:px-6">
-        <div className="grid items-center gap-6 rounded-[2rem] bg-[#126AC8] text-white shadow-xs p-8 text-white md:grid-cols-[1.4fr_1fr] md:p-12">
+        <div className="grid items-center gap-6 rounded-[2rem] bg-[#126AC8] shadow-xs p-8 text-white md:grid-cols-[1.4fr_1fr] md:p-12">
           <div>
             <h2 className="font-display text-3xl font-semibold tracking-tight">Siap berangkat bersama ION EDU?</h2>
             <p className="mt-3 text-sm text-white/70 md:text-base">

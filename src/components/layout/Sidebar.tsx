@@ -27,9 +27,9 @@ export function Sidebar({ role, items, open, onClose }: Props) {
         onClick={onClose}
       />
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-[#126AC8]/15 bg-white text-[#0F2942] transition-transform lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-[#126AC8]/15 bg-white text-[#0F2942] transition-transform lg:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
-        } text-[#126AC8]`}
+        }`}
       >
         <div className="flex h-20 items-center border-b border-[#126AC8]/12 px-5">
           <Link href="/" className="flex items-center gap-3">
@@ -53,7 +53,7 @@ export function Sidebar({ role, items, open, onClose }: Props) {
           {items.map((item) => {
             const active =
               pathname === item.href ||
-              (item.href !== `/${role}` && pathname.startsWith(item.href));
+              (item.href !== `/${role}` && pathname.startsWith(`${item.href}/`));
             return (
               <Link
                 key={item.href}

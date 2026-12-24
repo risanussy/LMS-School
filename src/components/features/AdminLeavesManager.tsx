@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmAction } from "@/lib/swal";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -34,6 +35,7 @@ export function AdminLeavesManager() {
   const [rows, setRows] = useState<LeaveRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("all");
+  const [search, setSearch] = useState("");
   const [busyId, setBusyId] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -58,6 +60,17 @@ export function AdminLeavesManager() {
   }, [load]);
 
   async function handleAction(row: LeaveRow, action: "approve" | "reject") {
+    const person = row.employee_name || row.user_name || "Pemohon";
+    const ok = await confirmAction(
+      action === "approve"
+        ? `Setujui pengajuan cuti ${person}?`
+        : `Tolak pengajuan cuti ${person}?`,
+      action === "approve"
+        ? "Status pengajuan cuti akan diubah menjadi Disetujui."
+        : "Status pengajuan cuti akan diubah menjadi Ditolak.",
+      action === "approve" ? "Ya, Setujui" : "Ya, Tolak",
+    );
+    if (!ok) return;
     setBusyId(row.id);
     setError("");
     setNotice("");
@@ -66,7 +79,6 @@ export function AdminLeavesManager() {
         method: "PATCH",
         body: JSON.stringify({}),
       });
-      const person = row.employee_name || row.user_name || "Pemohon";
       setNotice(
         action === "approve"
           ? `Pengajuan cuti ${person} disetujui.`
@@ -83,14 +95,28 @@ export function AdminLeavesManager() {
   }
 
   const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
     return rows.filter((r) => {
       const st = normalizeLeaveStatus(r.status);
       if (filter === "pending" && st !== "Menunggu") return false;
       if (filter === "approved" && st !== "Disetujui") return false;
       if (filter === "rejected" && st !== "Ditolak") return false;
-      return true;
+      if (!q) return true;
+      const hay = [
+        r.employee_name,
+        r.user_name,
+        r.employee_role,
+        r.leave_type,
+        r.reason,
+        r.start_date,
+        r.end_date,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return hay.includes(q);
     });
-  }, [rows, filter]);
+  }, [rows, filter, search]);
 
   const counts = useMemo(() => {
     let pending = 0;
@@ -249,28 +275,38 @@ export function AdminLeavesManager() {
         />
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        {[
-          { id: "all", label: "Semua" },
-          { id: "pending", label: "Menunggu" },
-          { id: "approved", label: "Disetujui" },
-          { id: "rejected", label: "Ditolak" },
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setFilter(tab.id)}
-            className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
-              filter === tab.id
-                ? "bg-[#126AC8] text-white shadow-xs" : "bg-[#EAF3FD] text-[#126AC8] hover:bg-[#126AC8] hover:text-white"
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          {[
+            { id: "all", label: "Semua" },
+            { id: "pending", label: "Menunggu" },
+            { id: "approved", label: "Disetujui" },
+            { id: "rejected", label: "Ditolak" },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setFilter(tab.id)}
+              className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                filter === tab.id
+                  ? "bg-[#126AC8] text-white shadow-xs" : "bg-[#EAF3FD] text-[#126AC8] hover:bg-[#126AC8] hover:text-white"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Cari nama, peran, jenis cuti..."
+          className="w-full rounded-xl border border-line bg-white px-3.5 py-2 text-xs text-ink outline-none focus:border-[#126AC8] sm:w-64"
+        />
       </div>
 
       <DataTable<LeaveRow>
+        key={`${filter}-${search}`}
         columns={columns}
         rows={filtered}
         rowKey={(r) => r.id}
