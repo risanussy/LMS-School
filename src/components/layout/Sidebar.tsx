@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { api } from "@/lib/api";
 import { usePathname, useRouter } from "next/navigation";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { Icon } from "@/components/ui/Icon";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import type { NavItem, Role } from "@/lib/types";
@@ -33,23 +34,7 @@ export function Sidebar({ role, items, open, onClose }: Props) {
         }`}
       >
         <div className="lms-sidebar-divider flex h-20 items-center border-b border-[#126AC8]/12 px-5">
-          <Link href="/" className="flex items-center gap-3">
-            <span className="lms-sidebar-logo flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#126AC8]/20 bg-[#F7FAFE] p-1">
-              <img
-                src="/ion%20edu.png"
-                alt="ION EDU"
-                className="h-full w-full object-contain"
-              />
-            </span>
-            <div>
-              <p className="lms-sidebar-brand font-display text-lg font-bold tracking-tight text-black">
-                ION EDU
-              </p>
-              <p className="lms-sidebar-muted text-xs text-[#5A7188]">
-                {roleLabels[role]}
-              </p>
-            </div>
-          </Link>
+          <BrandLogo href="/" subtitle={roleLabels[role]} />
         </div>
 
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">

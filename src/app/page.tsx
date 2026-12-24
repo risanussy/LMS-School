@@ -2,6 +2,7 @@ import Image from "next/image";
 import { LandingNav } from "@/components/landing/LandingNav";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 const features = [
   {
@@ -336,17 +337,7 @@ export default function HomePage() {
       </section>
       <footer className="lms-pub-footer border-t border-line bg-white text-[#0F2942]">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 md:flex-row md:items-center md:justify-between md:px-6">
-          <div className="flex items-center gap-3">
-            <img
-              src="/ion%20edu.png"
-              alt="ION EDU"
-              className="h-9 w-9 shrink-0 object-contain"
-            />
-            <div>
-              <p className="font-display font-semibold text-[#0F2942]">ION EDU</p>
-              <p className="text-xs text-[#5A7188]">LMS Sekolah · Frontend Next.js</p>
-            </div>
-          </div>
+          <BrandLogo subtitle="LMS Sekolah · Frontend Next.js" />
           <p className="text-sm text-[#5A7188]">© 2026 ION EDU. Siap dihubungkan ke API Gin.</p>
         </div>
       </footer>

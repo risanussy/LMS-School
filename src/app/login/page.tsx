@@ -11,10 +11,10 @@ export default function LoginPage() {
           <div className="mesh absolute inset-0 opacity-35" />
           <div className="relative z-10 flex flex-col justify-between p-10">
             <Link href="/" className="flex items-center gap-3">
-              <span className="lms-sidebar-logo flex h-10 w-10 items-center justify-center overflow-hidden rounded-2xl bg-white p-1.5 shadow-sm text-[#126AC8]">
+              <span className="lms-brand-logo flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-white p-[2px] shadow-sm text-[#126AC8]">
               <img src="/ion%20edu.png" alt="ION EDU" className="h-full w-full object-contain" />
             </span>
-              <span className="font-display text-xl font-semibold">ION EDU</span>
+              <span className="font-display text-xl font-bold tracking-tight">ION EDU</span>
             </Link>
             <div>
               <h1 className="max-w-md font-display text-5xl font-semibold leading-tight">

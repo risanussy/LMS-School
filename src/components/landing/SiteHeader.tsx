@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 const links = [
   { href: "/", label: "Beranda" },
@@ -21,10 +22,7 @@ export function SiteHeader() {
   return (
     <header className="lms-pub-header sticky top-0 z-50 border-b border-[#126AC8]/12 bg-white/95 text-[#0F2942] backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:px-6">
-        <Link href="/" className="flex items-center gap-3 text-ink">
-          <img src="/ion%20edu.png" alt="ION EDU" className="h-9 w-9 shrink-0 object-contain" />
-          <span className="font-display text-lg font-bold tracking-tight text-[#0F2942]">ION EDU</span>
-        </Link>
+        <BrandLogo href="/" />
 
         <nav className="hidden items-center gap-6 text-sm text-muted lg:flex">
           {links.map((l) => (

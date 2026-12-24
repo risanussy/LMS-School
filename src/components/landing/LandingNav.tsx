@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 export function LandingNav() {
   const [open, setOpen] = useState(false);
@@ -11,8 +12,7 @@ export function LandingNav() {
   return (
     <header className="lms-pub-header bg-white border-b border-[#126AC8]/12 text-[#0F2942] absolute inset-x-0 top-0 z-50">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 md:px-6">
-        <Link href="/" className="flex items-center gap-3 text-[#0F2942]">
-          <img src="/ion%20edu.png" alt="ION EDU" className="h-10 w-10 shrink-0 object-contain" /><span className="font-display text-xl font-bold tracking-tight text-[#0F2942]">ION EDU</span></Link>
+        <BrandLogo href="/" />
 
         <nav className="lms-pub-nav hidden items-center gap-6 text-sm text-[#0F2942]/80 lg:flex">
           <a href="#fitur" className="hover:text-[#0F2942]">
