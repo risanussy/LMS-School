@@ -7,7 +7,6 @@ import { RowActions } from "@/app/admin/_components/RowActions";
 import { Button } from "@/components/ui/Button";
 import { type Column } from "@/components/ui/DataTable";
 import { Icon } from "@/components/ui/Icon";
-import { Modal } from "@/components/ui/Modal";
 import { PaginatedTable } from "@/components/ui/PaginatedTable";
 import { api, fetchChoices, fetchPaginated } from "@/lib/api";
 
@@ -107,9 +106,6 @@ export function CrudPage<T extends CrudRow>({
   );
   const loading = settledKey !== requestKey;
 
-  const [formOpen, setFormOpen] = useState(false);
-  const [editing, setEditing] = useState<T | null>(null);
-  const [viewing, setViewing] = useState<T | null>(null);
   const deleteRowRef = useRef<(row: T) => Promise<void>>(async () => {});
 
   // Debounce search input
@@ -183,41 +179,6 @@ export function CrudPage<T extends CrudRow>({
     };
   }, [endpoint, page, limit, debouncedSearch, filterValues, version, requestKey]);
 
-  async function handleSubmit(form: HTMLFormElement) {
-    setBusy(true);
-    setError("");
-    try {
-      const raw = Object.fromEntries(new FormData(form));
-      const payload: Record<string, unknown> = {};
-      for (const field of fields) {
-        const val = raw[field.name];
-        if (val === undefined) continue;
-        if (field.type === "number") {
-          payload[field.name] = val === "" ? null : Number(val);
-        } else {
-          payload[field.name] = val === "" ? undefined : val;
-        }
-      }
-
-      const target = editing ? `${endpoint}/${editing.id}` : endpoint;
-      await api(target, {
-        method: editing ? "PUT" : "POST",
-        body: JSON.stringify(payload),
-      });
-
-      setFormOpen(false);
-      setEditing(null);
-      setNotice(
-        editing ? "Data berhasil diperbarui." : "Data baru berhasil ditambahkan.",
-      );
-      setVersion((v) => v + 1);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal menyimpan data");
-    } finally {
-      setBusy(false);
-    }
-  }
-
   async function handleDelete(target: T) {
     const label = getItemName(target) || "data ini";
     const ok = await confirmDelete(
@@ -259,16 +220,6 @@ export function CrudPage<T extends CrudRow>({
             disabled={busy}
             viewHref={basePath ? `${basePath}/${row.id}` : undefined}
             editHref={basePath ? `${basePath}/${row.id}/edit` : undefined}
-            onView={() => {
-              if (!basePath) setViewing(row);
-            }}
-            onEdit={() => {
-              if (!basePath) {
-                setEditing(row);
-                setError("");
-                setFormOpen(true);
-              }
-            }}
             onDelete={() => {
               void deleteRowRef.current(row);
               setError("");
@@ -305,19 +256,7 @@ export function CrudPage<T extends CrudRow>({
               <Icon icon="solar:add-circle-bold-duotone" width={18} height={18} />
               {addLabel}
             </Link>
-          ) : (
-            <Button
-            variant="primary"
-            onClick={() => {
-              setEditing(null);
-              setError("");
-              setFormOpen(true);
-            }}
-          >
-            <Icon icon="solar:add-circle-bold-duotone" width={18} height={18} />
-            {addLabel}
-          </Button>
-          )}
+          ) : null}
         </div>
       </div>
 
@@ -415,144 +354,6 @@ export function CrudPage<T extends CrudRow>({
         }}
       />
 
-      {/* Create / Edit Modal */}
-      <Modal
-        open={formOpen}
-        onClose={() => {
-          if (!busy) {
-            setFormOpen(false);
-            setEditing(null);
-          }
-        }}
-        title={editing ? `Ubah ${title}` : addLabel}
-        description={
-          editing
-            ? `Perbarui informasi ${getItemName(editing)}.`
-            : `Isi formulir berikut untuk menambahkan data baru.`
-        }
-      >
-        <form
-          key={String(editing?.id ?? "new")}
-          className="grid gap-4 sm:grid-cols-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void handleSubmit(e.currentTarget);
-          }}
-        >
-          {fields.map((field) => {
-            const isSelect = Boolean(field.source || field.options);
-            const rawVal = editing?.[field.name];
-            const defaultVal =
-              rawVal === undefined || rawVal === null ? "" : String(rawVal);
-            const selectOptions = field.source
-              ? (choices[field.source] ?? []).map((item) => ({
-                  value: String(item.id),
-                  label: choiceLabel(item),
-                }))
-              : normalizeOptions(field.options);
-
-            return (
-              <label
-                key={field.name}
-                className={`block text-sm font-medium text-ink ${
-                  field.fullWidth || field.type === "textarea"
-                    ? "sm:col-span-2"
-                    : ""
-                }`}
-              >
-                <span>
-                  {field.label}
-                  {field.required ? (
-                    <span className="ml-0.5 text-danger">*</span>
-                  ) : null}
-                </span>
-
-                {isSelect ? (
-                  <select
-                    name={field.name}
-                    required={field.required}
-                    defaultValue={defaultVal}
-                    className="mt-1.5 block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-normal text-[#126AC8] focus:border-sea focus:outline-none focus:ring-2 focus:ring-sea/15"
-                  >
-                    <option value="">
-                      Pilih {field.label.toLowerCase()}
-                    </option>
-                    {selectOptions.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                ) : field.type === "textarea" ? (
-                  <textarea
-                    name={field.name}
-                    required={field.required}
-                    defaultValue={defaultVal}
-                    placeholder={field.placeholder}
-                    rows={4}
-                    className="mt-1.5 block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-normal text-[#126AC8] placeholder:text-muted/60 focus:border-sea focus:outline-none focus:ring-2 focus:ring-sea/15"
-                  />
-                ) : (
-                  <input
-                    name={field.name}
-                    type={field.type ?? "text"}
-                    required={field.required}
-                    defaultValue={defaultVal}
-                    placeholder={field.placeholder}
-                    className="mt-1.5 block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-normal text-[#126AC8] placeholder:text-muted/60 focus:border-sea focus:outline-none focus:ring-2 focus:ring-sea/15"
-                  />
-                )}
-              </label>
-            );
-          })}
-
-          <div className="mt-2 flex items-center justify-end gap-2 border-t border-line/70 pt-4 sm:col-span-2">
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setFormOpen(false);
-                setEditing(null);
-              }}
-            >
-              Batal
-            </Button>
-            <button
-              type="submit"
-              disabled={busy}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#126AC8] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#0E56A3] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <Icon icon="solar:diskette-bold-duotone" width={18} height={18} />
-              {busy ? "Menyimpan..." : "Simpan"}
-            </button>
-          </div>
-        </form>
-      </Modal>
-
-      {/* View Detail Modal */}
-      {detailFields ? (
-        <Modal
-          open={Boolean(viewing)}
-          onClose={() => setViewing(null)}
-          title={viewing ? getItemName(viewing) : "Detail"}
-          description={`Detail informasi ${title.toLowerCase()}`}
-        >
-          {viewing ? (
-            <dl className="grid gap-3 sm:grid-cols-2">
-              {detailFields.map((df) => (
-                <div
-                  key={df.label}
-                  className="rounded-xl border border-line/70 bg-foam/40 p-3"
-                >
-                  <dt className="text-xs font-medium text-muted">{df.label}</dt>
-                  <dd className="mt-1 text-sm font-medium text-ink">
-                    {df.render(viewing)}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          ) : null}
-        </Modal>
-      ) : null}
     </div>
   );
 }
