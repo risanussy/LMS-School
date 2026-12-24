@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
+import { useLanguage } from "@/components/ui/LanguageProvider";
 import {
   applyThemeToDom,
   readStoredTheme,
@@ -15,6 +16,7 @@ type Props = {
 };
 
 export function ThemeToggle({ variant = "panel" }: Props) {
+  const { dict } = useLanguage();
   const [theme, setTheme] = useState<ThemeMode>("light");
 
   useEffect(() => {
@@ -65,7 +67,7 @@ export function ThemeToggle({ variant = "panel" }: Props) {
           }`}
         >
           <Icon icon="solar:sun-2-bold-duotone" width={15} height={15} />
-          Terang
+          {dict.theme.light}
         </button>
         <button
           type="button"
@@ -77,7 +79,7 @@ export function ThemeToggle({ variant = "panel" }: Props) {
           }`}
         >
           <Icon icon="solar:moon-bold-duotone" width={15} height={15} />
-          Gelap
+          {dict.theme.dark}
         </button>
       </div>
     );
@@ -86,10 +88,10 @@ export function ThemeToggle({ variant = "panel" }: Props) {
   return (
     <div className="soft-panel max-w-xl space-y-5 rounded-2xl p-6">
       <div>
-        <h2 className="font-display text-lg font-semibold text-ink">Tema Tampilan</h2>
-        <p className="text-sm text-muted">
-          Pilih mode Terang atau Gelap. Perubahan langsung diterapkan ke seluruh halaman.
-        </p>
+        <h2 className="font-display text-lg font-semibold text-ink">
+          {dict.theme.title}
+        </h2>
+        <p className="text-sm text-muted">{dict.theme.desc}</p>
       </div>
 
       <div className="flex flex-wrap gap-3">
@@ -103,7 +105,7 @@ export function ThemeToggle({ variant = "panel" }: Props) {
           }`}
         >
           <Icon icon="solar:sun-2-bold-duotone" width={20} height={20} />
-          Terang
+          {dict.theme.light}
         </button>
 
         <button
@@ -116,7 +118,7 @@ export function ThemeToggle({ variant = "panel" }: Props) {
           }`}
         >
           <Icon icon="solar:moon-bold-duotone" width={20} height={20} />
-          Gelap
+          {dict.theme.dark}
         </button>
       </div>
     </div>

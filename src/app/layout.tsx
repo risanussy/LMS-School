@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Manrope } from "next/font/google";
+import { LanguageProvider } from "@/components/ui/LanguageProvider";
 import { ThemeRouteSync } from "@/components/ui/ThemeRouteSync";
 import "./globals.css";
 
@@ -39,13 +40,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "(function(){try{var t=localStorage.getItem('lms_theme')||localStorage.getItem('lms_admin_theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light';}catch(e){}})();",
+              "(function(){try{var t=localStorage.getItem('lms_theme')||localStorage.getItem('lms_admin_theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light';var l=localStorage.getItem('lms_lang');document.documentElement.lang=l==='en'?'en':'id';}catch(e){}})();",
           }}
         />
       </head>
       <body suppressHydrationWarning className="min-h-full antialiased">
-        <ThemeRouteSync />
-        {children}
+        <LanguageProvider>
+          <ThemeRouteSync />
+          {children}
+        </LanguageProvider>
       </body>
     </html>
   );

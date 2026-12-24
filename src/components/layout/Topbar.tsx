@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { API_URL, api, fetchChoices } from "@/lib/api";
 import { Icon } from "@/components/ui/Icon";
-import { navByRole, roleLabels } from "@/lib/navigation";
+import { useLanguage } from "@/components/ui/LanguageProvider";
+import { navLabels, type Language } from "@/lib/i18n";
+import { navByRole } from "@/lib/navigation";
 import type { Role } from "@/lib/types";
 
 type Props = {
@@ -29,9 +31,11 @@ type AnnouncementItem = {
   date?: string;
 };
 
+type SearchCategory = "Menu" | "Siswa" | "Guru" | "Kelas" | "Mapel" | "Pengumuman";
+
 type QuickSearchEntry = {
   id: string;
-  category: "Menu" | "Siswa" | "Guru" | "Kelas" | "Mapel" | "Pengumuman";
+  category: SearchCategory;
   title: string;
   subtitle: string;
   href: string;
@@ -67,11 +71,11 @@ function resolveMediaUrl(raw?: string): string {
   return val;
 }
 
-function formatAnnouncementDate(raw?: string): string {
+function formatAnnouncementDate(raw: string | undefined, lang: Language): string {
   if (!raw) return "";
   const d = new Date(raw);
   if (Number.isNaN(d.getTime())) return raw.slice(0, 10);
-  return new Intl.DateTimeFormat("id-ID", {
+  return new Intl.DateTimeFormat(lang === "en" ? "en-US" : "id-ID", {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -80,17 +84,9 @@ function formatAnnouncementDate(raw?: string): string {
   }).format(d);
 }
 
-function audienceLabel(raw?: string): string {
-  const s = (raw || "all").toLowerCase();
-  if (s === "all" || s === "semua" || s === "public" || s === "publik") return "Semua";
-  if (s === "guru") return "Guru";
-  if (s === "siswa") return "Siswa";
-  if (s === "orang_tua" || s === "orang-tua") return "Orang Tua";
-  return raw || "Semua";
-}
-
 export function Topbar({ role, onMenu }: Props) {
   const router = useRouter();
+  const { lang, dict } = useLanguage();
   const [name, setName] = useState("");
   const [userId, setUserId] = useState("");
   const [canScanQR, setCanScanQR] = useState(role !== "guru");
@@ -114,13 +110,13 @@ export function Topbar({ role, onMenu }: Props) {
       window.removeEventListener("focus", checkAccess);
     };
   }, [role]);
+
   const [authLoaded, setAuthLoaded] = useState(false);
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>([]);
   const [readIds, setReadIds] = useState<string[]>([]);
   const [readReady, setReadReady] = useState(false);
   const [dismissedPopupIds, setDismissedPopupIds] = useState<string[]>([]);
 
-  // State Pencarian Cepat (Command Palette)
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -128,17 +124,30 @@ export function Topbar({ role, onMenu }: Props) {
   const [loadingSearchData, setLoadingSearchData] = useState(false);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
+  const audienceLabel = useCallback(
+    (raw?: string): string => {
+      const s = (raw || "all").toLowerCase();
+      if (s === "all" || s === "semua" || s === "public" || s === "publik") {
+        return dict.topbar.audienceAll;
+      }
+      if (s === "guru") return dict.roles.guru;
+      if (s === "siswa") return dict.roles.siswa;
+      if (s === "orang_tua" || s === "orang-tua") return dict.roles["orang-tua"];
+      return raw || dict.topbar.audienceAll;
+    },
+    [dict],
+  );
+
   useEffect(() => {
     api<{ id?: string; full_name?: string }>("/auth/me")
       .then((p) => {
-        setName(p.full_name || "Akun");
+        setName(p.full_name || "");
         if (p.id) setUserId(p.id);
       })
-      .catch(() => setName("Akun"))
+      .catch(() => setName(""))
       .finally(() => setAuthLoaded(true));
   }, []);
 
-  // Shortcut Ctrl+K / Cmd+K & Escape untuk Pencarian Cepat
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -152,7 +161,6 @@ export function Topbar({ role, onMenu }: Props) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  // Muat entitas pencarian (Siswa, Guru, Kelas, Mapel) ketika modal Cari Cepat dibuka
   useEffect(() => {
     if (!searchOpen) return;
     setSelectedIndex(0);
@@ -179,7 +187,10 @@ export function Topbar({ role, onMenu }: Props) {
               id: `student-${s.id}`,
               category: "Siswa",
               title: label,
-              subtitle: [s.nis ? `NIS ${s.nis}` : "", s.class_name || ""].filter(Boolean).join(" • ") || "Data Siswa",
+              subtitle:
+                [s.nis ? `NIS ${s.nis}` : "", s.class_name || ""]
+                  .filter(Boolean)
+                  .join(" • ") || dict.topbar.studentData,
               href: `${basePrefix}/siswa`,
               icon: "solar:user-rounded-bold-duotone",
             });
@@ -192,7 +203,10 @@ export function Topbar({ role, onMenu }: Props) {
                 id: `teacher-${t.id}`,
                 category: "Guru",
                 title: label,
-                subtitle: [t.nip ? `NIP ${t.nip}` : "", t.subject_name || ""].filter(Boolean).join(" • ") || "Data Guru",
+                subtitle:
+                  [t.nip ? `NIP ${t.nip}` : "", t.subject_name || ""]
+                    .filter(Boolean)
+                    .join(" • ") || dict.topbar.teacherData,
                 href: "/admin/guru",
                 icon: "solar:user-speak-bold-duotone",
               });
@@ -202,7 +216,9 @@ export function Topbar({ role, onMenu }: Props) {
                   id: `class-${c.id}`,
                   category: "Kelas",
                   title: c.name,
-                  subtitle: c.grade_level ? `Tingkat ${c.grade_level}` : "Rombongan Belajar",
+                  subtitle: c.grade_level
+                    ? `${dict.topbar.gradePrefix} ${c.grade_level}`
+                    : dict.topbar.classGroup,
                   href: "/admin/kelas",
                   icon: "solar:buildings-2-bold-duotone",
                 });
@@ -213,7 +229,9 @@ export function Topbar({ role, onMenu }: Props) {
                   id: `subject-${sub.id}`,
                   category: "Mapel",
                   title: sub.name,
-                  subtitle: sub.code ? `Kode ${sub.code}` : "Mata Pelajaran",
+                  subtitle: sub.code
+                    ? `${dict.topbar.codePrefix} ${sub.code}`
+                    : dict.topbar.subjectFallback,
                   href: "/admin/mapel",
                   icon: "solar:book-2-bold-duotone",
                 });
@@ -222,7 +240,6 @@ export function Topbar({ role, onMenu }: Props) {
           }
         }
         if (!cancelled) {
-          // Deduplikasi berdasarkan id
           const uniqueMap = new Map<string, QuickSearchEntry>();
           for (const it of items) uniqueMap.set(it.id, it);
           setDynamicEntries(Array.from(uniqueMap.values()));
@@ -236,7 +253,7 @@ export function Topbar({ role, onMenu }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [searchOpen, role]);
+  }, [searchOpen, role, dict]);
 
   const storageKey = useMemo(
     () => `ion_read_announcements_${userId || role}`,
@@ -313,30 +330,31 @@ export function Topbar({ role, onMenu }: Props) {
   const activePopup = unreadPopups[0] ?? null;
   const targetPageHref = announcementHrefByRole[role];
 
-  // Gabungkan semua entri pencarian: Menu navigasi role + Pengumuman + Data entitas
   const allSearchEntries = useMemo<QuickSearchEntry[]>(() => {
     const navItems = (navByRole[role] || [])
       .filter((item) => role !== "guru" || canScanQR || item.href !== "/guru/absensi-qr")
       .map((item) => ({
-      id: `nav-${item.href}`,
-      category: "Menu" as const,
-      title: item.label,
-      subtitle: `Halaman ${roleLabels[role]} • ${item.href}`,
-      href: item.href,
-      icon: item.icon || "solar:compass-bold-duotone",
-    }));
+        id: `nav-${item.href}`,
+        category: "Menu" as const,
+        title: navLabels[item.href]?.[lang] ?? item.label,
+        subtitle: `${dict.topbar.pagePrefix} ${dict.roles[role]} • ${item.href}`,
+        href: item.href,
+        icon: item.icon || "solar:compass-bold-duotone",
+      }));
 
     const annItems = announcements.slice(0, 15).map((a) => ({
       id: `ann-${a.id}`,
       category: "Pengumuman" as const,
       title: a.title,
-      subtitle: formatAnnouncementDate(a.published_at || a.created_at || a.date) || "Pengumuman Sekolah",
+      subtitle:
+        formatAnnouncementDate(a.published_at || a.created_at || a.date, lang) ||
+        dict.topbar.schoolAnnouncement,
       href: announcementHrefByRole[role],
       icon: "solar:bell-bing-bold-duotone",
     }));
 
     return [...navItems, ...annItems, ...dynamicEntries];
-  }, [role, canScanQR, announcements, dynamicEntries]);
+  }, [role, canScanQR, announcements, dynamicEntries, lang, dict]);
 
   const filteredSearchEntries = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -346,10 +364,11 @@ export function Topbar({ role, onMenu }: Props) {
         (item) =>
           item.title.toLowerCase().includes(q) ||
           item.subtitle.toLowerCase().includes(q) ||
-          item.category.toLowerCase().includes(q),
+          item.category.toLowerCase().includes(q) ||
+          dict.topbar.categories[item.category].toLowerCase().includes(q),
       )
       .slice(0, 20);
-  }, [allSearchEntries, searchTerm]);
+  }, [allSearchEntries, searchTerm, dict]);
 
   function handleSelectSearchItem(entry: QuickSearchEntry) {
     setSearchOpen(false);
@@ -374,7 +393,7 @@ export function Topbar({ role, onMenu }: Props) {
 
   const initials = useMemo(() => {
     const clean = name.trim();
-    if (!clean || clean === "Memuat…") return "AK";
+    if (!clean) return "AK";
     const parts = clean.split(/\s+/);
     if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
     return (parts[0][0] + parts[1][0]).toUpperCase();
@@ -388,43 +407,41 @@ export function Topbar({ role, onMenu }: Props) {
             type="button"
             onClick={onMenu}
             className="rounded-xl bg-white/15 p-2 text-white hover:bg-white/25 lg:hidden"
-            aria-label="Buka menu"
+            aria-label={dict.topbar.openMenu}
           >
             <Icon icon="solar:hamburger-menu-linear" width={22} height={22} />
           </button>
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.14em] text-white/95">
-              {roleLabels[role]}
+              {dict.roles[role]}
             </p>
           </div>
         </div>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          {/* Tombol Cari Cepat Aktif (Klik atau Ctrl+K) */}
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
             className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-white/25 bg-white/15 px-3 py-2 text-sm text-white/90 transition hover:bg-white/25"
-            aria-label="Cari cepat"
+            aria-label={dict.topbar.quickSearchAria}
           >
             <Icon icon="solar:magnifer-linear" width={18} height={18} />
-            <span className="hidden md:inline">Cari cepat...</span>
+            <span className="hidden md:inline">{dict.topbar.quickSearch}</span>
             <kbd className="hidden rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold text-white/90 lg:inline">
               Ctrl K
             </kbd>
           </button>
 
-          {/* Tombol Lonceng -> Langsung Buka Halaman Pengumuman */}
           <button
             type="button"
             onClick={handleBellClick}
             title={
               unreadCount > 0
-                ? `${unreadCount} pengumuman baru — klik untuk membuka halaman pengumuman`
-                : "Buka halaman pengumuman"
+                ? `${unreadCount} ${dict.topbar.newAnnouncementsSuffix}`
+                : dict.topbar.openAnnouncements
             }
             className="relative rounded-xl bg-white/15 p-2.5 text-white transition hover:bg-white/25"
-            aria-label="Buka halaman pengumuman"
+            aria-label={dict.topbar.openAnnouncements}
           >
             <Icon icon="solar:bell-bing-bold-duotone" width={20} height={20} />
             {unreadCount > 0 ? (
@@ -434,21 +451,22 @@ export function Topbar({ role, onMenu }: Props) {
 
           <Link
             href={profileHrefByRole[role]}
-            title="Lihat profil akun"
+            title={dict.topbar.viewProfile}
             className="flex items-center gap-2 rounded-xl bg-white/15 px-2.5 py-1.5 text-white transition hover:bg-white/25"
           >
             <span className="lms-topbar-avatar flex h-8 w-8 items-center justify-center rounded-full bg-white text-xs font-semibold text-[#126AC8]">
               {initials}
             </span>
             <div className="hidden sm:block">
-              <p className="text-sm font-medium text-white">{name || "Memuat…"}</p>
-              <p className="text-xs text-white/80">{roleLabels[role]}</p>
+              <p className="text-sm font-medium text-white">
+                {authLoaded ? name || dict.topbar.account : dict.topbar.loading}
+              </p>
+              <p className="text-xs text-white/80">{dict.roles[role]}</p>
             </div>
           </Link>
         </div>
       </header>
 
-      {/* Modal Pencarian Cepat (Command Palette) */}
       {searchOpen ? (
         <div
           className="fixed inset-0 z-50 flex items-start justify-center bg-slate-900/55 p-4 pt-20 backdrop-blur-xs"
@@ -494,7 +512,7 @@ export function Topbar({ role, onMenu }: Props) {
                     handleSelectSearchItem(filteredSearchEntries[selectedIndex]);
                   }
                 }}
-                placeholder="Ketik nama menu, siswa, guru, kelas, mapel, atau pengumuman..."
+                placeholder={dict.topbar.searchPlaceholder}
                 className="flex-1 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400"
               />
               {searchTerm ? (
@@ -503,7 +521,7 @@ export function Topbar({ role, onMenu }: Props) {
                   onClick={() => setSearchTerm("")}
                   className="rounded-lg px-2 py-1 text-xs font-medium text-slate-500 hover:bg-slate-100"
                 >
-                  Hapus
+                  {dict.topbar.clear}
                 </button>
               ) : null}
               <button
@@ -518,17 +536,17 @@ export function Topbar({ role, onMenu }: Props) {
             <div className="max-h-96 overflow-y-auto p-2">
               {loadingSearchData && dynamicEntries.length === 0 ? (
                 <p className="px-3 py-2 text-xs text-slate-400">
-                  Memuat indeks data...
+                  {dict.topbar.loadingIndex}
                 </p>
               ) : null}
 
               {filteredSearchEntries.length === 0 ? (
                 <div className="py-10 text-center">
                   <p className="text-sm font-semibold text-slate-700">
-                    Tidak ada hasil untuk &ldquo;{searchTerm}&rdquo;
+                    {dict.topbar.noResultsPrefix} &ldquo;{searchTerm}&rdquo;
                   </p>
                   <p className="mt-1 text-xs text-slate-400">
-                    Coba kata kunci lain seperti Absensi, Keuangan, Siswa, atau Guru.
+                    {dict.topbar.noResultsHint}
                   </p>
                 </div>
               ) : (
@@ -577,7 +595,7 @@ export function Topbar({ role, onMenu }: Props) {
                               : "bg-[#EAF3FD] text-[#126AC8]"
                           }`}
                         >
-                          {item.category}
+                          {dict.topbar.categories[item.category]}
                         </span>
                       </button>
                     );
@@ -589,7 +607,6 @@ export function Topbar({ role, onMenu }: Props) {
         </div>
       ) : null}
 
-      {/* Auto Pop-up Pengumuman saat baru selesai login atau baru buka web */}
       {activePopup ? (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/65 p-4 backdrop-blur-xs"
@@ -604,14 +621,15 @@ export function Topbar({ role, onMenu }: Props) {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF3FC] px-2.5 py-0.5 text-[11px] font-bold text-[#126AC8]">
                     <Icon icon="solar:bell-bing-bold-duotone" width={14} height={14} />
-                    Pengumuman Sekolah
+                    {dict.topbar.schoolAnnouncement}
                   </span>
                   <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
-                    Untuk: {audienceLabel(activePopup.target_role || activePopup.audience)}
+                    {dict.topbar.forLabel}{" "}
+                    {audienceLabel(activePopup.target_role || activePopup.audience)}
                   </span>
                   {unreadPopups.length > 1 ? (
                     <span className="rounded-full bg-rose-500 px-2 py-0.5 text-[11px] font-semibold text-white">
-                      1 dari {unreadPopups.length}
+                      1 {dict.topbar.ofLabel} {unreadPopups.length}
                     </span>
                   ) : null}
                 </div>
@@ -624,7 +642,7 @@ export function Topbar({ role, onMenu }: Props) {
                 type="button"
                 onClick={() => handleClosePopup(activePopup, true)}
                 className="rounded-lg p-1 text-slate-500 hover:bg-slate-100"
-                aria-label="Tutup pop-up pengumuman"
+                aria-label={dict.topbar.closePopupAria}
               >
                 <Icon icon="solar:close-circle-bold-duotone" width={24} height={24} />
               </button>
@@ -650,6 +668,7 @@ export function Topbar({ role, onMenu }: Props) {
               <span className="text-xs text-slate-400">
                 {formatAnnouncementDate(
                   activePopup.published_at || activePopup.created_at || activePopup.date,
+                  lang,
                 )}
               </span>
               <div className="flex items-center gap-2">
@@ -661,14 +680,14 @@ export function Topbar({ role, onMenu }: Props) {
                   }}
                   className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-[#126AC8] hover:bg-slate-50"
                 >
-                  Buka Halaman Pengumuman
+                  {dict.topbar.openAnnouncementsPage}
                 </button>
                 <button
                   type="button"
                   onClick={() => handleClosePopup(activePopup, true)}
                   className="rounded-xl bg-[#126AC8] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E55A1]"
                 >
-                  Tutup & Tandai Dibaca
+                  {dict.topbar.closeAndMarkRead}
                 </button>
               </div>
             </div>

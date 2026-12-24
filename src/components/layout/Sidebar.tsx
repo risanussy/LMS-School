@@ -5,9 +5,11 @@ import { api } from "@/lib/api";
 import { usePathname, useRouter } from "next/navigation";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { Icon } from "@/components/ui/Icon";
+import { LanguageToggle } from "@/components/ui/LanguageToggle";
+import { useLanguage } from "@/components/ui/LanguageProvider";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { navLabels } from "@/lib/i18n";
 import type { NavItem, Role } from "@/lib/types";
-import { roleLabels } from "@/lib/navigation";
 
 type Props = {
   role: Role;
@@ -19,6 +21,7 @@ type Props = {
 export function Sidebar({ role, items, open, onClose }: Props) {
   const pathname = usePathname();
   const router = useRouter();
+  const { lang, dict } = useLanguage();
 
   return (
     <>
@@ -34,7 +37,7 @@ export function Sidebar({ role, items, open, onClose }: Props) {
         }`}
       >
         <div className="lms-sidebar-divider flex h-20 items-center border-b border-[#126AC8]/12 px-5">
-          <BrandLogo href="/" subtitle={roleLabels[role]} />
+          <BrandLogo href="/" subtitle={dict.roles[role]} />
         </div>
 
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
@@ -42,6 +45,7 @@ export function Sidebar({ role, items, open, onClose }: Props) {
             const active =
               pathname === item.href ||
               (item.href !== `/${role}` && pathname.startsWith(`${item.href}/`));
+            const label = navLabels[item.href]?.[lang] ?? item.label;
             return (
               <Link
                 key={item.href}
@@ -54,13 +58,14 @@ export function Sidebar({ role, items, open, onClose }: Props) {
                 }`}
               >
                 <Icon icon={item.icon} width={20} height={20} />
-                {item.label}
+                {label}
               </Link>
             );
           })}
         </nav>
 
         <div className="lms-sidebar-divider space-y-2 border-t border-[#126AC8]/12 p-4">
+          <LanguageToggle variant="sidebar" />
           <ThemeToggle variant="sidebar" />
           <Link
             href="/login"
@@ -79,7 +84,7 @@ export function Sidebar({ role, items, open, onClose }: Props) {
             className="lms-nav-logout flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-[#3B556E] transition hover:bg-rose-50 hover:text-rose-600"
           >
             <Icon icon="solar:logout-2-bold-duotone" width={20} height={20} />
-            Keluar
+            {dict.sidebar.logout}
           </Link>
         </div>
       </aside>
