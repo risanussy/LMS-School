@@ -16,7 +16,7 @@ type Props = {
 };
 
 const base =
-  "inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50";
 
 export function RowActions({
   view = false,
@@ -30,7 +30,7 @@ export function RowActions({
   onDelete,
 }: Props) {
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div className="inline-flex flex-nowrap items-center gap-1.5 whitespace-nowrap">
       {view ? (
         viewHref && !disabled ? (
           <Link
