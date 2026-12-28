@@ -1,4 +1,6 @@
 export const UI_EXACT_EN: Record<string, string> = {
+  "Semua / Belum ditentukan": "All / Unassigned",
+  "Cari judul atau kelas...": "Search title or class...",
   "Komunikasi langsung dengan orang tua / wali murid.": "Direct communication with parents / guardians.",
   "Cari nama orang tua...": "Search parent name...",
   "Cari nama guru...": "Search teacher name...",

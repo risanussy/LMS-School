@@ -19,6 +19,8 @@ export type QuestionBankRow = {
   title?: string;
   subject?: string;
   subject_name?: string;
+  class_id?: string | null;
+  class_name?: string | null;
   topic?: string;
   level?: string;
   difficulty?: string;
@@ -54,6 +56,14 @@ type CreateBankResponse = {
   id?: string;
   question_bank?: { id?: string };
   data?: { id?: string; question_bank?: { id?: string } };
+};
+
+type ClassChoice = {
+  id: string;
+  name?: string;
+  title?: string;
+  grade_level?: string;
+  level?: string;
 };
 
 const OPTION_LABELS = ["A", "B", "C", "D", "E", "F"];
@@ -176,6 +186,7 @@ export function QuestionBankListPage({
         r.topic,
         r.subject_name,
         r.subject,
+        r.class_name,
         r.author_name,
         r.author,
       ]
@@ -326,17 +337,18 @@ export function QuestionBankListPage({
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cari judul paket atau penulis..."
+            placeholder="Cari judul atau kelas..."
             className="w-full rounded-xl border border-line bg-white px-3.5 py-2 text-xs text-ink outline-none focus:border-[#126AC8] sm:w-64"
           />
         </div>
 
         {/* Table */}
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[780px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-line text-[11px] font-semibold uppercase tracking-wide text-muted">
                 <th className="px-3 py-2.5">Judul Paket</th>
+                <th className="px-3 py-2.5">Kelas</th>
                 <th className="px-3 py-2.5">Tingkat</th>
                 <th className="px-3 py-2.5">Jumlah Soal</th>
                 {showAuthor ? <th className="px-3 py-2.5">Penulis</th> : null}
@@ -348,7 +360,7 @@ export function QuestionBankListPage({
               {loading ? (
                 <tr>
                   <td
-                    colSpan={showAuthor ? 6 : 5}
+                    colSpan={showAuthor ? 7 : 6}
                     className="px-3 py-8 text-center text-xs text-muted"
                   >
                     Memuat daftar bank soal...
@@ -357,7 +369,7 @@ export function QuestionBankListPage({
               ) : pageRows.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={showAuthor ? 6 : 5}
+                    colSpan={showAuthor ? 7 : 6}
                     className="px-3 py-8 text-center text-xs text-muted"
                   >
                     Tidak ada paket bank soal yang sesuai.
@@ -380,6 +392,15 @@ export function QuestionBankListPage({
                             {row.subject_name || row.subject}
                           </p>
                         ) : null}
+                      </td>
+                      <td className="px-3 py-3 whitespace-nowrap">
+                        {row.class_name ? (
+                          <span className="inline-flex rounded-lg bg-[#EAF3FD] px-2.5 py-1 text-xs font-semibold text-[#126AC8]">
+                            {row.class_name}
+                          </span>
+                        ) : (
+                          <span className="text-xs text-muted">—</span>
+                        )}
                       </td>
                       <td className="px-3 py-3">
                         <Badge tone={difficultyTone(row.difficulty ?? row.level)}>
@@ -476,9 +497,25 @@ export function QuestionBankFormPage({
 
   const [title, setTitle] = useState("");
   const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard">("medium");
+  const [classId, setClassId] = useState("");
+  const [classes, setClasses] = useState<ClassChoice[]>([]);
   const [loadingInit, setLoadingInit] = useState(mode === "edit");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    fetchChoices<ClassChoice>("/classes")
+      .then((list) => {
+        if (active) setClasses(list);
+      })
+      .catch(() => {
+        if (active) setClasses([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (mode !== "edit" || !bankId) return;
@@ -491,6 +528,7 @@ export function QuestionBankFormPage({
         if (bank) {
           setTitle(bank.title || bank.topic || "");
           setDifficulty(normalizeDifficultyKey(bank.difficulty ?? bank.level));
+          setClassId(bank.class_id || "");
         }
       })
       .catch((err) => {
@@ -519,13 +557,13 @@ export function QuestionBankFormPage({
       if (mode === "edit") {
         await api(`/question-banks/${bankId}`, {
           method: "PUT",
-          body: JSON.stringify({ title: cleanTitle, difficulty }),
+          body: JSON.stringify({ title: cleanTitle, difficulty, class_id: classId }),
         });
         router.push(`${basePath}/${bankId}`);
       } else {
         const res = await api<CreateBankResponse>("/question-banks", {
           method: "POST",
-          body: JSON.stringify({ title: cleanTitle, difficulty }),
+          body: JSON.stringify({ title: cleanTitle, difficulty, ...(classId ? { class_id: classId } : {}) }),
         });
         const newId =
           res?.id ?? res?.question_bank?.id ?? res?.data?.id ?? res?.data?.question_bank?.id;
@@ -604,6 +642,24 @@ export function QuestionBankFormPage({
                 <option value="easy">Mudah</option>
                 <option value="medium">Sedang</option>
                 <option value="hard">Sulit</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-ink">
+                Kelas
+              </label>
+              <select
+                value={classId}
+                onChange={(e) => setClassId(e.target.value)}
+                className="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-[#126AC8]"
+              >
+                <option value="">Semua / Belum ditentukan</option>
+                {classes.map((cls) => (
+                  <option key={cls.id} value={cls.id}>
+                    {cls.name || cls.title || cls.grade_level || cls.level || cls.id}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -866,6 +922,11 @@ export function QuestionBankDetailPage({ basePath }: { basePath: string }) {
               <Badge tone={difficultyTone(bank.difficulty ?? bank.level)}>
                 {difficultyLabel(bank.difficulty ?? bank.level)}
               </Badge>
+            ) : null}
+            {bank?.class_name ? (
+              <span className="inline-flex rounded-lg bg-[#EAF3FD] px-2.5 py-1 text-xs font-semibold text-[#126AC8]">
+                {bank.class_name}
+              </span>
             ) : null}
           </div>
           <p className="mt-0.5 text-sm text-muted">
