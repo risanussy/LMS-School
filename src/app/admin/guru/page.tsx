@@ -98,7 +98,7 @@ export default function AdminGuruPage() {
       fields={[
         { name: "full_name", label: "Nama lengkap", required: true, placeholder: "Contoh: Siti Aminah, S.Pd." },
         { name: "email", label: "Email", type: "email", required: true, placeholder: "siti@sekolah.sch.id" },
-        { name: "phone", label: "Nomor telepon", placeholder: "0812..." },
+        { name: "phone", label: "Nomor telepon", type: "tel", inputMode: "numeric", digitsOnly: true, minLength: 10, maxLength: 13, pattern: "[0-9]{10,13}", placeholder: "081234567890", helperText: "Hanya angka, 10–13 digit." },
         { name: "nip", label: "NIP", placeholder: "19850101..." },
         { name: "subject_id", label: "Mata pelajaran", source: "/subjects" },
         { name: "status", label: "Status", options: ["aktif", "cuti"] },

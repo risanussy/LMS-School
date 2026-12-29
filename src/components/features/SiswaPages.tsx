@@ -20,8 +20,8 @@ const ENDPOINT = "/admin/students";
 const siswaFields: CrudField[] = [
   { name: "full_name", label: "Nama lengkap", required: true, placeholder: "Contoh: Budi Santoso" },
   { name: "email", label: "Email", type: "email", required: true, placeholder: "budi@sekolah.sch.id" },
-  { name: "phone", label: "Nomor telepon", placeholder: "0812..." },
-  { name: "nis", label: "NIS", required: true, placeholder: "2026001" },
+  { name: "phone", label: "Nomor telepon", type: "tel", inputMode: "numeric", digitsOnly: true, minLength: 10, maxLength: 13, pattern: "[0-9]{10,13}", placeholder: "081234567890", helperText: "Hanya angka, 10–13 digit." },
+  { name: "nis", label: "NIS", required: true, inputMode: "numeric", digitsOnly: true, minLength: 4, maxLength: 10, pattern: "[0-9]{4,10}", placeholder: "2026001", helperText: "Hanya angka, 4–10 digit." },
   { name: "class_id", label: "Kelas", source: "/admin/classes", required: true },
   { name: "parent_id", label: "Orang tua", source: "/admin/parents" },
 ];

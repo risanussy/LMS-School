@@ -15,12 +15,18 @@ export type CrudRow = Record<string, unknown> & { id: string | number };
 export type CrudField = {
   name: string;
   label: string;
-  type?: "text" | "email" | "number" | "date" | "textarea" | "select";
+  type?: "text" | "email" | "number" | "date" | "textarea" | "select" | "tel";
   source?: string;
   options?: { value: string; label: string }[] | string[];
   placeholder?: string;
   required?: boolean;
   fullWidth?: boolean;
+  inputMode?: "text" | "numeric" | "tel" | "email" | "url" | "search" | "decimal";
+  minLength?: number;
+  maxLength?: number;
+  pattern?: string;
+  digitsOnly?: boolean;
+  helperText?: string;
 };
 
 export type CrudFilter = {

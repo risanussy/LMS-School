@@ -10,6 +10,7 @@ import type { Role } from "@/lib/types";
 
 type ChildItem = {
   name?: string;
+  nis?: string;
   class_name?: string;
   school_name?: string;
 };
@@ -21,11 +22,13 @@ type ProfileDetailResponse = {
   phone: string;
   role: string;
   school_name?: string;
+  nis?: string;
   class_name?: string;
   parent_name?: string;
   homeroom_teacher_name?: string;
   homeroom_class_name?: string;
   child_name?: string;
+  child_nis?: string;
   child_school_name?: string;
   children?: ChildItem[];
 };
@@ -41,8 +44,6 @@ export function RoleProfileView({ role }: { role: Role }) {
   const [data, setData] = useState<ProfileDetailResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [copied, setCopied] = useState(false);
-
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -76,12 +77,6 @@ export function RoleProfileView({ role }: { role: Role }) {
     if (role === "admin") {
       return [
         {
-          label: "User ID",
-          value: fallback(data.user_id, "—"),
-          icon: "solar:key-square-bold-duotone",
-          copyable: true,
-        },
-        {
           label: "Nama",
           value: fallback(data.full_name),
           icon: "solar:user-id-bold-duotone",
@@ -102,15 +97,14 @@ export function RoleProfileView({ role }: { role: Role }) {
     if (role === "siswa") {
       return [
         {
-          label: "User ID",
-          value: fallback(data.user_id, "—"),
-          icon: "solar:key-square-bold-duotone",
-          copyable: true,
-        },
-        {
           label: "Nama",
           value: fallback(data.full_name),
           icon: "solar:user-id-bold-duotone",
+        },
+        {
+          label: "NIS",
+          value: fallback(data.nis, "Belum diatur"),
+          icon: "solar:hashtag-square-bold-duotone",
         },
         {
           label: "Email",
@@ -148,12 +142,6 @@ export function RoleProfileView({ role }: { role: Role }) {
     if (role === "guru") {
       return [
         {
-          label: "User ID",
-          value: fallback(data.user_id, "—"),
-          icon: "solar:key-square-bold-duotone",
-          copyable: true,
-        },
-        {
           label: "Nama",
           value: fallback(data.full_name),
           icon: "solar:user-id-bold-duotone",
@@ -184,12 +172,6 @@ export function RoleProfileView({ role }: { role: Role }) {
     // Orang Tua
     return [
       {
-        label: "User ID",
-        value: fallback(data.user_id, "—"),
-        icon: "solar:key-square-bold-duotone",
-        copyable: true,
-      },
-      {
         label: "Nama",
         value: fallback(data.full_name),
         icon: "solar:user-id-bold-duotone",
@@ -205,6 +187,11 @@ export function RoleProfileView({ role }: { role: Role }) {
         icon: "solar:users-group-rounded-bold-duotone",
       },
       {
+        label: "NIS Anak",
+        value: fallback(data.child_nis, "Belum diatur"),
+        icon: "solar:hashtag-square-bold-duotone",
+      },
+      {
         label: "Nomor Handphone",
         value: fallback(data.phone),
         icon: "solar:phone-bold-duotone",
@@ -217,15 +204,6 @@ export function RoleProfileView({ role }: { role: Role }) {
     ];
   }, [data, role]);
 
-  async function handleCopyId(val: string) {
-    try {
-      await navigator.clipboard.writeText(val);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      /* ignore clipboard error */
-    }
-  }
 
   return (
     <div className="space-y-6">
@@ -295,16 +273,6 @@ export function RoleProfileView({ role }: { role: Role }) {
                   </div>
                 </div>
 
-                {item.copyable && item.value !== "—" ? (
-                  <button
-                    type="button"
-                    onClick={() => void handleCopyId(item.value)}
-                    className="shrink-0 rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] font-semibold text-sea hover:bg-[#126AC8] hover:text-white"
-                    title="Salin User ID"
-                  >
-                    {copied ? "Tersalin" : "Salin"}
-                  </button>
-                ) : null}
               </div>
             ))}
           </div>
@@ -322,6 +290,9 @@ export function RoleProfileView({ role }: { role: Role }) {
                     className="rounded-xl border border-line bg-surface p-3.5"
                   >
                     <p className="text-sm font-bold text-ink">{child.name || "—"}</p>
+                    <p className="mt-0.5 text-xs text-muted">
+                      NIS: {child.nis || "Belum diatur"}
+                    </p>
                     <p className="mt-0.5 text-xs text-muted">
                       Kelas: {child.class_name || "Belum ditentukan"}
                     </p>

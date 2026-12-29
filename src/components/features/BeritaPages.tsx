@@ -757,7 +757,7 @@ export function NewsDetailPage() {
             {item ? item.title || "Tanpa judul" : loading ? "Memuat..." : "Detail Berita"}
           </h1>
           <p className="mt-0.5 text-sm text-muted">
-            Pratinjau lengkap kabar / berita beserta status publikasi dan kode referensi.
+            Pratinjau lengkap kabar / berita beserta status publikasi.
           </p>
         </div>
 
@@ -858,12 +858,6 @@ export function NewsDetailPage() {
                 <dt className="text-xs font-medium text-muted">Slug</dt>
                 <dd className="mt-1 break-all font-mono text-xs font-semibold text-ink">
                   {item.slug || "—"}
-                </dd>
-              </div>
-              <div className="rounded-xl border border-line/70 bg-foam/50 px-4 py-3">
-                <dt className="text-xs font-medium text-muted">ID / Kode Referensi</dt>
-                <dd className="mt-1 break-all font-mono text-xs font-semibold text-ink">
-                  {item.id}
                 </dd>
               </div>
             </dl>

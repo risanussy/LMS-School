@@ -18,7 +18,7 @@ const ENDPOINT = "/admin/parents";
 const orangTuaFields: CrudField[] = [
   { name: "full_name", label: "Nama lengkap", required: true, placeholder: "Contoh: Ahmad Fauzi" },
   { name: "email", label: "Email", type: "email", required: true, placeholder: "ahmad@mail.com" },
-  { name: "phone", label: "Nomor telepon", placeholder: "0812..." },
+  { name: "phone", label: "Nomor telepon", type: "tel", inputMode: "numeric", digitsOnly: true, minLength: 10, maxLength: 13, pattern: "[0-9]{10,13}", placeholder: "081234567890", helperText: "Hanya angka, 10–13 digit." },
   { name: "student_id", label: "Anak", source: "/admin/students" },
 ];
 

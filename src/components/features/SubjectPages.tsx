@@ -478,7 +478,7 @@ export function SubjectDetailPage() {
             {subject ? subject.name : loading ? "Memuat..." : "Detail Mata Pelajaran"}
           </h1>
           <p className="mt-0.5 text-sm text-muted">
-            Informasi lengkap mata pelajaran dan kode referensi.
+            Informasi lengkap mata pelajaran.
           </p>
         </div>
 
@@ -543,12 +543,6 @@ export function SubjectDetailPage() {
               <dt className="text-xs font-medium text-muted">Dibuat</dt>
               <dd className="mt-1 text-sm font-semibold text-ink">
                 {formatDate(subject.created_at)}
-              </dd>
-            </div>
-            <div className="rounded-xl border border-line/70 bg-foam/50 px-4 py-3 sm:col-span-2">
-              <dt className="text-xs font-medium text-muted">ID / Kode Referensi</dt>
-              <dd className="mt-1 break-all font-mono text-xs font-semibold text-ink">
-                {subject.id}
               </dd>
             </div>
           </dl>

@@ -701,7 +701,7 @@ export function AnnouncementDetailPage() {
                 : "Detail Pengumuman"}
           </h1>
           <p className="mt-0.5 text-sm text-muted">
-            Pratinjau lengkap pengumuman beserta penerima, mode tampilan, dan kode referensi.
+            Pratinjau lengkap pengumuman beserta penerima dan mode tampilan.
           </p>
         </div>
 
@@ -779,12 +779,6 @@ export function AnnouncementDetailPage() {
                 <dt className="text-xs font-medium text-muted">URL Gambar</dt>
                 <dd className="mt-1 break-all font-mono text-xs font-semibold text-ink">
                   {item.image_url || "—"}
-                </dd>
-              </div>
-              <div className="rounded-xl border border-line/70 bg-foam/50 px-4 py-3">
-                <dt className="text-xs font-medium text-muted">ID / Kode Referensi</dt>
-                <dd className="mt-1 break-all font-mono text-xs font-semibold text-ink">
-                  {item.id}
                 </dd>
               </div>
             </dl>

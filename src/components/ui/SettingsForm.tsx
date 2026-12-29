@@ -117,6 +117,7 @@ export function SettingsForm({ roleLabel }: { roleLabel: string }) {
         >
           {fields.map(([name, label, type]) => {
             const isPassword = type === "password";
+            const isPhone = name === "phone";
             const isShown = Boolean(visiblePasswords[name]);
             return (
               <label key={name} className="block text-xs font-semibold text-ink">
@@ -156,17 +157,42 @@ export function SettingsForm({ roleLabel }: { roleLabel: string }) {
                     </button>
                   </div>
                 ) : (
-                  <input
-                    name={name}
-                    type={type}
-                    required={name === "email" || name === "full_name"}
-                    defaultValue={
-                      name in profile
-                        ? String(profile[name as keyof UserProfile] || "")
-                        : ""
-                    }
-                    className="mt-1.5 block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-normal text-ink placeholder:text-muted focus:border-[#126AC8] focus:outline-none"
-                  />
+                  <>
+                    <input
+                      name={name}
+                      type={type}
+                      inputMode={isPhone ? "numeric" : undefined}
+                      minLength={isPhone ? 10 : undefined}
+                      maxLength={isPhone ? 13 : undefined}
+                      pattern={isPhone ? "[0-9]{10,13}" : undefined}
+                      title={isPhone ? "Hanya angka, 10–13 digit." : undefined}
+                      placeholder={isPhone ? "081234567890" : undefined}
+                      required={name === "email" || name === "full_name"}
+                      defaultValue={
+                        name in profile
+                          ? String(profile[name as keyof UserProfile] || "")
+                          : ""
+                      }
+                      onChange={
+                        isPhone
+                          ? (e) => {
+                              const next = e.target.value
+                                .replace(/\D/g, "")
+                                .slice(0, 13);
+                              if (e.target.value !== next) {
+                                e.target.value = next;
+                              }
+                            }
+                          : undefined
+                      }
+                      className="mt-1.5 block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-normal text-ink placeholder:text-muted focus:border-[#126AC8] focus:outline-none"
+                    />
+                    {isPhone ? (
+                      <span className="mt-1 block text-[11px] font-normal text-muted">
+                        Hanya angka, 10–13 digit.
+                      </span>
+                    ) : null}
+                  </>
                 )}
               </label>
             );
