@@ -17,6 +17,7 @@ export function SettingsForm({ roleLabel }: { roleLabel: string }) {
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [visiblePasswords, setVisiblePasswords] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     api<UserProfile>("/auth/me")
@@ -114,23 +115,62 @@ export function SettingsForm({ roleLabel }: { roleLabel: string }) {
             }
           }}
         >
-          {fields.map(([name, label, type]) => (
-            <label key={name} className="block text-xs font-semibold text-ink">
-              {label}
-              <input
-                name={name}
-                type={type}
-                required={name === "email" || name === "full_name"}
-                autoComplete={type === "password" ? "new-password" : undefined}
-                defaultValue={
-                  name in profile
-                    ? String(profile[name as keyof UserProfile] || "")
-                    : ""
-                }
-                className="mt-1.5 block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-normal text-ink placeholder:text-muted focus:border-[#126AC8] focus:outline-none"
-              />
-            </label>
-          ))}
+          {fields.map(([name, label, type]) => {
+            const isPassword = type === "password";
+            const isShown = Boolean(visiblePasswords[name]);
+            return (
+              <label key={name} className="block text-xs font-semibold text-ink">
+                {label}
+                {isPassword ? (
+                  <div className="relative mt-1.5">
+                    <input
+                      name={name}
+                      type={isShown ? "text" : "password"}
+                      required={name === "email" || name === "full_name"}
+                      autoComplete="new-password"
+                      defaultValue=""
+                      className="block w-full rounded-xl border border-line bg-white py-2.5 pr-11 pl-3.5 text-sm font-normal text-ink placeholder:text-muted focus:border-[#126AC8] focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      aria-label={
+                        isShown ? "Sembunyikan kata sandi" : "Lihat kata sandi"
+                      }
+                      onClick={() =>
+                        setVisiblePasswords((prev) => ({
+                          ...prev,
+                          [name]: !prev[name],
+                        }))
+                      }
+                      className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-lg p-1.5 text-muted transition hover:bg-[#126AC8] hover:text-white"
+                    >
+                      <Icon
+                        icon={
+                          isShown
+                            ? "solar:eye-closed-bold-duotone"
+                            : "solar:eye-bold-duotone"
+                        }
+                        width={18}
+                        height={18}
+                      />
+                    </button>
+                  </div>
+                ) : (
+                  <input
+                    name={name}
+                    type={type}
+                    required={name === "email" || name === "full_name"}
+                    defaultValue={
+                      name in profile
+                        ? String(profile[name as keyof UserProfile] || "")
+                        : ""
+                    }
+                    className="mt-1.5 block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-normal text-ink placeholder:text-muted focus:border-[#126AC8] focus:outline-none"
+                  />
+                )}
+              </label>
+            );
+          })}
 
           <div className="flex justify-end border-t border-line/70 pt-4">
             <Button type="submit" disabled={busy}>
