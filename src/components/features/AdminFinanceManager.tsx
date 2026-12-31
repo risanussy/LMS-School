@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Modal } from "@/components/ui/Modal";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatCard } from "@/components/ui/StatCard";
+import { AdminPaymentSettingsModal } from "@/components/features/AdminPaymentSettingsModal";
 import { PaymentReceiptModal } from "@/components/features/PaymentReceiptModal";
 import { api, fetchChoices } from "@/lib/api";
 
@@ -87,6 +88,7 @@ export function AdminFinanceManager() {
   const [saving, setSaving] = useState(false);
   const [payingId, setPayingId] = useState("");
   const [receiptInvoice, setReceiptInvoice] = useState<InvoiceRow | null>(null);
+  const [openPaymentSettings, setOpenPaymentSettings] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -292,12 +294,24 @@ export function AdminFinanceManager() {
             onClick: () => void load(),
           },
           {
+            label: "Atur Pembayaran",
+            icon: "solar:settings-bold-duotone",
+            variant: "secondary",
+            onClick: () => setOpenPaymentSettings(true),
+          },
+          {
             label: "Buat Tagihan",
             icon: "solar:add-circle-bold-duotone",
             onClick: () => void openCreateModal(),
           },
         ]}
       />
+      <AdminPaymentSettingsModal
+        open={openPaymentSettings}
+        onClose={() => setOpenPaymentSettings(false)}
+        onSaved={(msg) => setNotice(msg)}
+      />
+
       <PaymentReceiptModal
         open={receiptInvoice !== null}
         onClose={() => setReceiptInvoice(null)}
