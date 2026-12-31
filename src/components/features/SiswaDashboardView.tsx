@@ -158,14 +158,14 @@ export function SiswaDashboardView() {
       ) : null}
 
       {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="soft-panel h-28 animate-pulse rounded-2xl bg-white/70" />
           ))}
         </div>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {statCards.map((card) => (
               <Link
                 key={card.label}
@@ -187,7 +187,7 @@ export function SiswaDashboardView() {
             ))}
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <section className="soft-panel space-y-4 rounded-2xl p-5">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-display text-lg font-semibold text-ink">
@@ -261,7 +261,7 @@ export function SiswaDashboardView() {
               )}
             </section>
 
-            <section className="soft-panel space-y-4 rounded-2xl p-5 lg:col-span-2">
+            <section className="soft-panel min-w-0 space-y-4 rounded-2xl p-5 lg:col-span-2">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-display text-lg font-semibold text-ink">
                   Materi Terbaru
@@ -276,7 +276,7 @@ export function SiswaDashboardView() {
                   description="Materi pembelajaran terbaru dari guru akan muncul di sini."
                 />
               ) : (
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {materials.slice(0, 6).map((m) => (
                     <div
                       key={m.id}

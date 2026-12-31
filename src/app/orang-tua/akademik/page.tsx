@@ -110,7 +110,7 @@ export default function ParentAcademicPage() {
         </div>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Kehadiran"
           value={`${dash.stats?.rata_rata_kehadiran ?? 0}%`}
@@ -141,8 +141,8 @@ export default function ParentAcademicPage() {
         />
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="min-w-0 lg:col-span-2">
           {loading ? (
             <div className="soft-panel rounded-2xl p-6 text-sm text-muted">Memuat nilai akademik...</div>
           ) : normalized.length === 0 ? (
@@ -151,7 +151,7 @@ export default function ParentAcademicPage() {
             <DataTable
               rowKey={(row) => row.key}
               columns={[
-                { key: "subject", header: "Mata Pelajaran", render: (row) => <span className="font-medium">{row.subject}</span> },
+                { key: "subject", header: "Mata Pelajaran", render: (row) => <span className="inline-block min-w-[160px] font-medium">{row.subject}</span> },
                 {
                   key: "score",
                   header: "Nilai",
@@ -175,7 +175,7 @@ export default function ParentAcademicPage() {
           )}
         </div>
 
-        <section className="soft-panel rounded-2xl p-6">
+        <section className="soft-panel min-w-0 rounded-2xl p-6">
           <div className="flex items-center gap-3">
             <div className="rounded-2xl bg-accent/15 p-3 text-accent-deep">
               <Icon icon="solar:cup-star-bold-duotone" width={24} height={24} />

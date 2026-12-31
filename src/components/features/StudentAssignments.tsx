@@ -450,8 +450,8 @@ export function StudentAssignmentDetailPage() {
       {loading ? (
         <div className="soft-panel h-64 animate-pulse rounded-2xl bg-white/70" />
       ) : !task ? null : (
-        <div className="grid gap-6 lg:grid-cols-3">
-          <div className="soft-panel space-y-4 rounded-2xl p-6 lg:col-span-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="soft-panel min-w-0 space-y-4 rounded-2xl p-6 lg:col-span-2">
             <div className="flex flex-wrap items-center gap-2">
               <Badge
                 tone={

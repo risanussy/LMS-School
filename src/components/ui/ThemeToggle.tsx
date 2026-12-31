@@ -125,38 +125,38 @@ export function ThemeToggle({ variant = "panel" }: Props) {
   }
 
   return (
-    <div className="soft-panel max-w-xl space-y-5 rounded-2xl p-6">
+    <div className="soft-panel w-full space-y-5 rounded-2xl p-5 sm:p-6">
       <div>
         <h2 className="font-display text-lg font-semibold text-ink">
           {dict.theme.title}
         </h2>
-        <p className="text-sm text-muted">{dict.theme.desc}</p>
+        <p className="mt-1 text-sm leading-relaxed text-muted">{dict.theme.desc}</p>
       </div>
 
-      <div className="flex flex-wrap gap-3">
+      <div className="grid grid-cols-2 gap-3">
         <button
           type="button"
           onClick={() => select("light")}
-          className={`flex min-w-[140px] flex-1 items-center justify-center gap-2 rounded-xl border px-5 py-3 text-sm font-semibold transition ${
+          className={`flex h-11 w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border px-3 text-sm font-semibold transition sm:px-5 ${
             theme === "light"
               ? "border-sea bg-sea text-white shadow-sm"
               : "border-line bg-surface text-ink hover:bg-foam"
           }`}
         >
-          <Icon icon="solar:sun-2-bold-duotone" width={20} height={20} />
+          <span className="inline-flex shrink-0"><Icon icon="solar:sun-2-bold-duotone" width={20} height={20} /></span>
           {dict.theme.light}
         </button>
 
         <button
           type="button"
           onClick={() => select("dark")}
-          className={`flex min-w-[140px] flex-1 items-center justify-center gap-2 rounded-xl border px-5 py-3 text-sm font-semibold transition ${
+          className={`flex h-11 w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border px-3 text-sm font-semibold transition sm:px-5 ${
             theme === "dark"
               ? "border-sea bg-sea text-white shadow-sm"
               : "border-line bg-surface text-ink hover:bg-foam"
           }`}
         >
-          <Icon icon="solar:moon-bold-duotone" width={20} height={20} />
+          <span className="inline-flex shrink-0"><Icon icon="solar:moon-bold-duotone" width={20} height={20} /></span>
           {dict.theme.dark}
         </button>
       </div>

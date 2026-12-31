@@ -208,23 +208,25 @@ export default function GuruSiswaPage() {
                   render: (row) => {
                     const displayName = row.full_name || row.name || "Siswa";
                     return (
-                      <div className="flex items-center gap-3">
-                        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-sea/10 text-sm font-semibold text-sea">
+                      <div className="flex min-w-[200px] items-center gap-3">
+                        <span className="flex h-9 w-9 shrink-0 aspect-square items-center justify-center rounded-full bg-sea/10 text-sm font-semibold uppercase text-sea">
                           {displayName.charAt(0)}
                         </span>
-                        <span className="font-medium">{displayName}</span>
+                        <span className="min-w-0 font-medium leading-snug">{displayName}</span>
                       </div>
                     );
                   },
                 },
-                { key: "nis", header: "NIS", render: (row) => row.nis || "-" },
+                { key: "nis", header: "NIS", render: (row) => <span className="whitespace-nowrap">{row.nis || "-"}</span> },
                 {
                   key: "className",
                   header: "Kelas",
                   render: (row) => (
-                    <Badge tone="sea">
-                      {row.class_name || (row.class_id ? classMap[row.class_id] : undefined) || "-"}
-                    </Badge>
+                    <span className="inline-flex whitespace-nowrap">
+                      <Badge tone="sea">
+                        {row.class_name || (row.class_id ? classMap[row.class_id] : undefined) || "-"}
+                      </Badge>
+                    </span>
                   ),
                 },
                 { key: "parent", header: "Orang Tua", render: (row) => row.parent_name || "-" },
@@ -234,7 +236,7 @@ export default function GuruSiswaPage() {
                   render: (row) => {
                     const st = row.status || "Aktif";
                     const isActive = st.toLowerCase() === "aktif" || st.toLowerCase() === "active";
-                    return <Badge tone={isActive ? "success" : "muted"}>{st}</Badge>;
+                    return <span className="inline-flex whitespace-nowrap"><Badge tone={isActive ? "success" : "muted"}>{st}</Badge></span>;
                   },
                 },
               ]}

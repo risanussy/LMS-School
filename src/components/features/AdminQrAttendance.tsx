@@ -227,7 +227,7 @@ export function AdminQrAttendance() {
         </div>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Total Scan Hari Ini"
           value={`${kpis?.scanned_count ?? 0} / ${kpis?.total_students ?? 0}`}
@@ -254,7 +254,7 @@ export function AdminQrAttendance() {
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="soft-panel flex flex-col items-center justify-between gap-4 rounded-2xl p-6 text-center">
           <div className="flex w-full items-center justify-between">
             <Badge tone={session?.is_active ? "success" : "muted"}>
@@ -312,7 +312,7 @@ export function AdminQrAttendance() {
           </Button>
         </div>
 
-        <div className="space-y-3 lg:col-span-2">
+        <div className="min-w-0 space-y-3 lg:col-span-2">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="font-display text-lg font-semibold text-ink">

@@ -85,38 +85,38 @@ export function LanguageToggle({ variant = "panel", className = "" }: Props) {
   }
 
   return (
-    <div className="soft-panel max-w-xl space-y-5 rounded-2xl p-6">
+    <div className="soft-panel w-full space-y-5 rounded-2xl p-5 sm:p-6">
       <div>
         <h2 className="font-display text-lg font-semibold text-ink">
           {dict.language.title}
         </h2>
-        <p className="text-sm text-muted">{dict.language.desc}</p>
+        <p className="mt-1 text-sm leading-relaxed text-muted">{dict.language.desc}</p>
       </div>
 
-      <div className="flex flex-wrap gap-3">
+      <div className="grid grid-cols-2 gap-3">
         <button
           type="button"
           onClick={() => select("id")}
-          className={`flex min-w-[140px] flex-1 items-center justify-center gap-2 rounded-xl border px-5 py-3 text-sm font-semibold transition ${
+          className={`flex h-11 w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border px-3 text-sm font-semibold transition sm:px-5 ${
             lang === "id"
               ? "border-sea bg-sea text-white shadow-sm"
               : "border-line bg-surface text-ink hover:bg-foam"
           }`}
         >
-          <Icon icon="solar:globus-bold-duotone" width={20} height={20} />
+          <span className={`inline-flex h-5 w-6 shrink-0 items-center justify-center rounded text-[10px] font-bold tracking-wide ${lang === "id" ? "bg-white/20 text-white" : "bg-foam text-sea"}`}>ID</span>
           {dict.language.idLabel}
         </button>
 
         <button
           type="button"
           onClick={() => select("en")}
-          className={`flex min-w-[140px] flex-1 items-center justify-center gap-2 rounded-xl border px-5 py-3 text-sm font-semibold transition ${
+          className={`flex h-11 w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border px-3 text-sm font-semibold transition sm:px-5 ${
             lang === "en"
               ? "border-sea bg-sea text-white shadow-sm"
               : "border-line bg-surface text-ink hover:bg-foam"
           }`}
         >
-          <Icon icon="solar:translation-bold-duotone" width={20} height={20} />
+          <span className={`inline-flex h-5 w-6 shrink-0 items-center justify-center rounded text-[10px] font-bold tracking-wide ${lang === "en" ? "bg-white/20 text-white" : "bg-foam text-sea"}`}>EN</span>
           {dict.language.enLabel}
         </button>
       </div>

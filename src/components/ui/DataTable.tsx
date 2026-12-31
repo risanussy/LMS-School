@@ -56,14 +56,14 @@ export function DataTable<T>({
     : [pageSize, ...pageSizeOptions].sort((a, b) => a - b);
 
   return (
-    <div className="soft-panel overflow-hidden rounded-2xl">
+    <div className="soft-panel w-full min-w-0 max-w-full overflow-hidden rounded-2xl">
       {toolbar ? (
         <div className="border-b border-line/80 bg-white/70 px-4 py-3.5">
           {toolbar}
         </div>
       ) : null}
 
-      <div className="relative overflow-x-auto">
+      <div className="relative w-full overflow-x-auto overscroll-x-contain">
         {loading ? (
           <div className="divide-y divide-line/60 bg-white/60">
             {Array.from({ length: 5 }).map((_, idx) => (
@@ -88,7 +88,7 @@ export function DataTable<T>({
             <p className="max-w-sm text-xs text-muted">{emptyDescription}</p>
           </div>
         ) : (
-          <table className="min-w-full text-left text-sm">
+          <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="bg-foam/80 text-xs uppercase tracking-wider text-muted">
               <tr>
                 {columns.map((col) => (
@@ -127,8 +127,8 @@ export function DataTable<T>({
           {footer}
         </div>
       ) : useInternalPagination && totalRows > 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line/80 bg-white/70 px-4 py-3 text-xs text-muted">
-          <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-col gap-2.5 border-t border-line/80 bg-white/70 px-4 py-3 text-xs text-muted sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-start sm:gap-3">
             <span>
               Menampilkan{" "}
               <span className="font-semibold text-ink tabular-nums">
@@ -158,7 +158,7 @@ export function DataTable<T>({
               </select>
             </label>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center justify-between gap-1.5 sm:justify-end">
             <button
               type="button"
               disabled={safePage <= 1}

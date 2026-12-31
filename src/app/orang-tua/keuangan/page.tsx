@@ -8,16 +8,25 @@ import { EmptyHint } from "@/components/ui/EmptyHint";
 import { Icon } from "@/components/ui/Icon";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatCard } from "@/components/ui/StatCard";
-import { API_URL, api, fetchChoices } from "@/lib/api";
+import { PaymentReceiptModal } from "@/components/features/PaymentReceiptModal";
+import { api, fetchChoices } from "@/lib/api";
 
 type InvoiceRow = {
   id: string;
+  student_id?: string;
+  student_name?: string;
+  class_name?: string;
   title?: string;
   description?: string;
   amount: number | string;
   due_date?: string;
   due?: string;
   status?: string;
+  payment_method?: string;
+  paid_at?: string;
+  auto_recorded?: boolean;
+  created_at?: string;
+  updated_at?: string;
 };
 
 const paymentMethods = [
@@ -56,12 +65,20 @@ export default function ParentFinancePage() {
   const [loading, setLoading] = useState(true);
   const [payingId, setPayingId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [childInfo, setChildInfo] = useState<{ full_name?: string; class_name?: string } | null>(null);
+  const [receiptInvoice, setReceiptInvoice] = useState<InvoiceRow | null>(null);
 
   async function load() {
     setLoading(true);
     try {
-      const list = await fetchChoices<InvoiceRow>("/invoices");
+      const [list, dash] = await Promise.all([
+        fetchChoices<InvoiceRow>("/invoices"),
+        api<{ children?: { full_name?: string; class_name?: string }[] }>("/dashboard/orang-tua").catch(() => null),
+      ]);
       setInvoices(list);
+      if (dash?.children && dash.children.length === 1) {
+        setChildInfo(dash.children[0]);
+      }
     } catch (err) {
       setFeedback({ type: "err", text: err instanceof Error ? err.message : "Gagal memuat tagihan" });
     } finally {
@@ -90,20 +107,9 @@ export default function ParentFinancePage() {
     }
   }
 
-  async function handleReceipt(id: string) {
+  function handleReceipt(row: InvoiceRow) {
     setFeedback(null);
-    try {
-      const token = typeof window !== "undefined" ? localStorage.getItem("aksara_token") : null;
-      const res = await fetch(`${API_URL}/invoices/${id}/receipt`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-      if (!res.ok) throw new Error("Gagal mengunduh kuitansi");
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      window.open(url, "_blank", "noopener,noreferrer");
-    } catch (err) {
-      setFeedback({ type: "err", text: err instanceof Error ? err.message : "Gagal mengunduh kuitansi" });
-    }
+    setReceiptInvoice(row);
   }
 
   const methodLabel = paymentMethods.find((m) => m.id === method)?.label ?? "";
@@ -132,7 +138,7 @@ export default function ParentFinancePage() {
         </div>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard
           label="Total Belum Dibayar"
           value={formatRupiah(outstanding)}
@@ -159,7 +165,7 @@ export default function ParentFinancePage() {
       <section className="soft-panel mt-6 rounded-2xl p-6">
         <h2 className="font-display text-xl font-semibold text-ink">Metode Pembayaran</h2>
         <p className="mt-1 text-sm text-muted">Pilih metode yang akan dipakai saat menekan tombol Bayar.</p>
-        <div role="radiogroup" aria-label="Metode pembayaran" className="mt-4 grid gap-3 sm:grid-cols-3">
+        <div role="radiogroup" aria-label="Metode pembayaran" className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
           {paymentMethods.map((m) => {
             const selected = m.id === method;
             return (
@@ -187,7 +193,7 @@ export default function ParentFinancePage() {
         </div>
       </section>
 
-      <div className="mt-6">
+      <div className="mt-6 min-w-0">
         {loading ? (
           <div className="soft-panel rounded-2xl p-6 text-sm text-muted">Memuat daftar tagihan...</div>
         ) : invoices.length === 0 ? (
@@ -254,9 +260,9 @@ export default function ParentFinancePage() {
                           {payingId === row.id ? "Memproses..." : `Bayar via ${methodLabel}`}
                         </Button>
                       ) : null}
-                      <Button variant="secondary" className="px-3 py-1.5 text-xs" onClick={() => handleReceipt(row.id)}>
-                        <Icon icon="solar:download-minimalistic-bold-duotone" width={16} height={16} />
-                        Download
+                      <Button variant="secondary" className="px-3 py-1.5 text-xs" onClick={() => handleReceipt(row)}>
+                        <Icon icon="solar:document-text-bold-duotone" width={16} height={16} />
+                        {st === "Lunas" ? "Bukti Pembayaran" : "Lihat Tagihan"}
                       </Button>
                     </div>
                   );
@@ -267,6 +273,29 @@ export default function ParentFinancePage() {
           />
         )}
       </div>
+
+      <PaymentReceiptModal
+        open={receiptInvoice !== null}
+        onClose={() => setReceiptInvoice(null)}
+        data={
+          receiptInvoice
+            ? {
+                id: receiptInvoice.id,
+                title: receiptInvoice.title || receiptInvoice.description || "Tagihan Sekolah",
+                amount: parseAmount(receiptInvoice.amount),
+                status: receiptInvoice.status,
+                studentName: receiptInvoice.student_name || childInfo?.full_name,
+                className: receiptInvoice.class_name || childInfo?.class_name,
+                paymentMethod: receiptInvoice.payment_method,
+                dueDate: receiptInvoice.due_date || receiptInvoice.due,
+                paidAt: receiptInvoice.paid_at,
+                createdAt: receiptInvoice.created_at,
+                updatedAt: receiptInvoice.updated_at,
+                autoRecorded: receiptInvoice.auto_recorded,
+              }
+            : null
+        }
+      />
     </div>
   );
 }

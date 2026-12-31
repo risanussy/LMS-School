@@ -18,7 +18,7 @@ export function UserSettingsPanel({ roleLabel }: { roleLabel: string }) {
 
   return (
     <div className="space-y-6">
-      <div className="soft-panel flex flex-wrap gap-2 rounded-2xl p-2">
+      <div className="soft-panel flex w-full items-center gap-1.5 rounded-2xl p-1.5 sm:gap-2 sm:p-2">
         {tabs.map((t) => {
           const active = tab === t.key;
           return (
@@ -26,13 +26,13 @@ export function UserSettingsPanel({ roleLabel }: { roleLabel: string }) {
               key={t.key}
               type="button"
               onClick={() => setTab(t.key)}
-              className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition ${
+              className={`flex flex-auto cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 py-2.5 text-xs font-medium transition sm:px-4 sm:text-sm ${
                 active
                   ? "bg-sea text-white shadow-sm"
                   : "text-muted hover:bg-foam hover:text-ink"
               }`}
             >
-              <Icon icon={t.icon} width={18} height={18} />
+              <span className="inline-flex shrink-0"><Icon icon={t.icon} width={18} height={18} /></span>
               {t.label}
             </button>
           );

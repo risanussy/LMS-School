@@ -637,3 +637,79 @@ html[data-theme="dark"] .bg-\[\#EDF4FC\] {
   background-color: #0a1428 !important;
   border-color: var(--line) !important;
 }
+
+/* === Receipt Print Styles === */
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  body.lms-printing-receipt > *:not(#lms-receipt-print-portal) {
+    display: none !important;
+  }
+
+  body.lms-printing-receipt {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body.lms-printing-receipt #lms-receipt-print-portal {
+    position: static !important;
+    inset: auto !important;
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+  }
+
+  body.lms-printing-receipt .lms-receipt-no-print {
+    display: none !important;
+  }
+
+  body.lms-printing-receipt .lms-receipt-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-shadow: none !important;
+    border: 1px solid #d5e4f5 !important;
+    background: #ffffff !important;
+    color: #0f2942 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    break-inside: avoid !important;
+  }
+
+  body.lms-printing-receipt .lms-receipt-card * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body.lms-printing-receipt .lms-receipt-header {
+    background: linear-gradient(135deg, #0f2942 0%, #126ac8 100%) !important;
+    color: #ffffff !important;
+  }
+
+  body.lms-printing-receipt .lms-receipt-surface-box {
+    background: #eaf3fc !important;
+    border-color: #d5e4f5 !important;
+    color: #0f2942 !important;
+  }
+
+  body.lms-printing-receipt .lms-receipt-ink {
+    color: #0f2942 !important;
+  }
+
+  body.lms-printing-receipt .lms-receipt-muted {
+    color: #5a7380 !important;
+  }
+
+  body.lms-printing-receipt .lms-receipt-divider {
+    border-color: #cbd5e1 !important;
+  }
+}

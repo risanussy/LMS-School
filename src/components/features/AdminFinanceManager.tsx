@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Modal } from "@/components/ui/Modal";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatCard } from "@/components/ui/StatCard";
+import { PaymentReceiptModal } from "@/components/features/PaymentReceiptModal";
 import { api, fetchChoices } from "@/lib/api";
 
 type FinanceKPIs = {
@@ -30,7 +31,11 @@ type InvoiceRow = {
   amount: number;
   due_date: string;
   status: string;
+  payment_method?: string;
+  paid_at?: string;
+  auto_recorded?: boolean;
   created_at: string;
+  updated_at?: string;
 };
 
 type FinanceResponse = {
@@ -60,53 +65,7 @@ function normalizeStatus(raw: string): "Lunas" | "Tunggakan" | "Belum Bayar" {
   return "Belum Bayar";
 }
 
-function downloadInvoiceReceipt(inv: InvoiceRow) {
-  const receiptHtml = `<!doctype html>
-<html lang="id">
-<head>
-  <meta charset="utf-8" />
-  <title>Kuitansi Pembayaran - ${inv.title}</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; padding: 32px; color: #102a43; max-width: 680px; margin: 0 auto; }
-    .card { border: 1px solid #d9e2ec; border-radius: 14px; padding: 28px; }
-    .header { display: flex; justify-content: space-between; border-bottom: 1px solid #d9e2ec; padding-bottom: 16px; margin-bottom: 20px; }
-    .badge { background: #dcfce7; color: #166534; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 12px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
-    td { padding: 10px 0; border-bottom: 1px solid #f0f4f8; font-size: 14px; }
-    td:last-child { text-align: right; font-weight: 600; }
-    .total td { font-size: 18px; font-weight: 700; border-top: 2px solid #102a43; border-bottom: none; padding-top: 14px; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <div class="header">
-      <div>
-        <h2 style="margin:0;">KUITANSI PEMBAYARAN</h2>
-        <p style="margin:4px 0 0;color:#627d98;font-size:13px;">No. Referensi: ${inv.id}</p>
-      </div>
-      <div><span class="badge">LUNAS</span></div>
-    </div>
-    <table>
-      <tr><td>Nama Siswa</td><td>${inv.student_name}</td></tr>
-      <tr><td>Kelas</td><td>${inv.class_name || "-"}</td></tr>
-      <tr><td>Keterangan Tagihan</td><td>${inv.title}</td></tr>
-      <tr><td>Jatuh Tempo</td><td>${new Date(inv.due_date).toLocaleDateString("id-ID")}</td></tr>
-      <tr><td>Tanggal Cetak</td><td>${new Date().toLocaleDateString("id-ID")}</td></tr>
-      <tr class="total"><td>Total Dibayar</td><td>${formatRupiah(inv.amount)}</td></tr>
-    </table>
-  </div>
-</body>
-</html>`;
-  const blob = new Blob([receiptHtml], { type: "text/html;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `kuitansi-${inv.student_name.toLowerCase().replace(/\s+/g, "-")}-${inv.id.slice(0, 8)}.html`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
-}
+
 
 export function AdminFinanceManager() {
   const [data, setData] = useState<FinanceResponse>({});
@@ -127,6 +86,7 @@ export function AdminFinanceManager() {
   const [dueDate, setDueDate] = useState("");
   const [saving, setSaving] = useState(false);
   const [payingId, setPayingId] = useState("");
+  const [receiptInvoice, setReceiptInvoice] = useState<InvoiceRow | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -303,10 +263,10 @@ export function AdminFinanceManager() {
               ) : (
                 <Button
                   variant="secondary"
-                  onClick={() => downloadInvoiceReceipt(row)}
+                  onClick={() => setReceiptInvoice(row)}
                 >
                   <Icon icon="solar:document-text-bold-duotone" width={16} height={16} />
-                  Unduh Kuitansi
+                  Bukti Pembayaran
                 </Button>
               )}
             </div>
@@ -337,6 +297,28 @@ export function AdminFinanceManager() {
             onClick: () => void openCreateModal(),
           },
         ]}
+      />
+      <PaymentReceiptModal
+        open={receiptInvoice !== null}
+        onClose={() => setReceiptInvoice(null)}
+        data={
+          receiptInvoice
+            ? {
+                id: receiptInvoice.id,
+                title: receiptInvoice.title,
+                amount: Number(receiptInvoice.amount) || 0,
+                status: receiptInvoice.status,
+                studentName: receiptInvoice.student_name,
+                className: receiptInvoice.class_name,
+                paymentMethod: receiptInvoice.payment_method,
+                dueDate: receiptInvoice.due_date,
+                paidAt: receiptInvoice.paid_at,
+                createdAt: receiptInvoice.created_at,
+                updatedAt: receiptInvoice.updated_at,
+                autoRecorded: receiptInvoice.auto_recorded,
+              }
+            : null
+        }
       />
 
       {error ? (

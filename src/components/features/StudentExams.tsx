@@ -686,9 +686,9 @@ export function StudentExamAttemptPage() {
           </div>
         </section>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-4">
           {/* Kolom Utama Lembar Soal */}
-          <div className="space-y-4 lg:col-span-3">
+          <div className="min-w-0 space-y-4 lg:col-span-3">
             <div className="soft-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
               <div className="flex flex-wrap items-center gap-3">
                 {formattedClock ? (
